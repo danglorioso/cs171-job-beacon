@@ -3,6 +3,13 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* iPhone 17-class viewport, 19.5:9, CSS px */
+  --device-width: 393px;
+  --device-height: 852px;
+  --device-radius: 55px;
+  --device-bezel: 10px;
+  --backdrop: #1c1c1e;
 }
 
 @theme inline {
@@ -19,8 +26,62 @@
   }
 }
 
+html,
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Real phone: pointer coarse / no hover -> fill actual viewport, no mock bezel. */
+.device-frame {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--background);
+}
+
+.device-frame__island {
+  display: none;
+}
+
+.device-frame__screen {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Desktop / testing: pointer fine + hover capable -> fixed iPhone 17-class frame. */
+@media (hover: hover) and (pointer: fine) {
+  html,
+  body {
+    background: var(--backdrop);
+  }
+
+  .device-frame {
+    width: var(--device-width);
+    height: var(--device-height);
+    margin: 24px auto;
+    border-radius: var(--device-radius);
+    border: var(--device-bezel) solid #000;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .device-frame__island {
+    display: block;
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 36px;
+    background: #000;
+    border-radius: 20px;
+    z-index: 50;
+  }
 }
