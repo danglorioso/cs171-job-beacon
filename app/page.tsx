@@ -1,8 +1,7 @@
 import Link from "next/link";
 import BeaconIcon from "./components/BeaconIcon";
-
-const CREAM = "#F3F3EF";
-const BEGIN_GREEN = "#DCE8D3";
+import BootGate from "./components/BootGate";
+import { BEGIN_GREEN, CREAM } from "./components/tokens";
 
 function ArrowIcon() {
   return (
@@ -18,7 +17,15 @@ function ArrowIcon() {
   );
 }
 
-export default function Welcome() {
+export default function WelcomePage() {
+  return (
+    <BootGate>
+      <Welcome />
+    </BootGate>
+  );
+}
+
+function Welcome() {
   return (
     <div className="relative h-full min-h-full text-black" style={{ backgroundColor: CREAM }}>
       <h1 className="absolute inset-x-0 top-[78px] text-center text-[38px] font-bold leading-[46px]">
@@ -37,7 +44,7 @@ export default function Welcome() {
       </p>
 
       <Link
-        href="/home"
+        href="/setup/wifi"
         className="absolute left-1/2 top-[284px] flex h-[54px] w-[249px] -translate-x-1/2 items-center justify-center gap-[10px] rounded-[10px] border-[1.5px] border-black pt-[4px] text-[26px] font-bold leading-none"
         style={{ backgroundColor: BEGIN_GREEN }}
       >
