@@ -126,7 +126,7 @@ export default function HomeScreen() {
         className="grid flex-1 min-h-0 grid-cols-[400fr_383fr] gap-x-[22px] pt-[16px] pb-[20px] pl-[24px] pr-[25px]"
         style={{ backgroundColor: CREAM }}
       >
-        <section className="flex min-h-0 flex-col rounded-[17px] bg-white pt-[23px] pb-[21px] px-[27px]">
+        <section className="flex min-h-0 min-w-0 flex-col rounded-[17px] bg-white pt-[23px] pb-[21px] px-[27px]">
           <div className="flex items-center gap-[8px] text-[20px] font-bold leading-[24px]">
             <HourglassIcon />
             Watching for jobs that fit you...

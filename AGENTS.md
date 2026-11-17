@@ -96,7 +96,10 @@ Shared pieces (in `app/components/`):
   - Values are persisted to `localStorage` under the key `jobBeacon.preferences`, so they survive reloads and app relaunches. Reset simulation calls `clearPreferences()`.
   - `null` (or `[]` for `benefits`) means "not set". The allowed values are the exported `JOB_TYPES`, `BENEFITS`, `COMPANY_SIZES`, `LOCATION_RANGE`, and `SALARY_RANGE`.
   - Use the `format*` helpers so every screen shows values the same way (e.g. `formatSalary(28)` gives `>$28/hr`).
-  - The home screen's "YOUR MUST-HAVES" pills are still hard-coded and don't read this store yet.
+  - The home screen's "YOUR MUST-HAVES" pills read this store (`mustHaves()` in `app/home/page.tsx`).
+    - Wording follows the home Figma: "≤ 20 miles from Medford, MA", "100+ employees", "Health insurance".
+    - All selected benefits share one pill. Salary gets its own pill once it's set.
+    - Any unset field shows the design's example, so `/home` still matches the Figma before setup is done.
 
 Colors in `tokens.ts`:
 
