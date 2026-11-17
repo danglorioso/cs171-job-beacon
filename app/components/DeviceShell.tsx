@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import JobAlertScreen from "./JobAlertScreen";
+import { LINKEDIN_LINKED_EVENT } from "./wizard";
 
 // Alerts can't arrive before boot-up and setup are finished: only home, notifications, settings, and interview prep.
 const ALERT_ALLOWED_ROUTES = ["/home"];
@@ -59,6 +60,15 @@ export default function DeviceShell({ children }: { children: ReactNode }) {
             className="rounded-md border border-neutral-500 bg-neutral-800 px-4 py-2 text-sm font-medium text-white enabled:hover:bg-neutral-700 disabled:opacity-40"
           >
             {alertActive ? "Job alert showing" : "Trigger job alert (Wizard of Oz)"}
+          </button>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(LINKEDIN_LINKED_EVENT))}
+            disabled={pathname !== "/setup/linkedin"}
+            title={pathname === "/setup/linkedin" ? undefined : "Available on setup step 2"}
+            className="rounded-md border border-neutral-500 bg-neutral-800 px-4 py-2 text-sm font-medium text-white enabled:hover:bg-neutral-700 disabled:opacity-40"
+          >
+            Simulate LinkedIn linked
           </button>
           <button
             type="button"

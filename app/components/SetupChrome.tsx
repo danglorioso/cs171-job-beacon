@@ -14,9 +14,9 @@ export function SetupHeader({ step }: { step: 1 | 2 | 3 }) {
           key={cx}
           className="absolute top-[60.5px] h-[25px] w-[25px] -translate-x-1/2 rounded-full"
           style={
-            i === step - 1
+            i < step
               ? { left: cx, backgroundColor: "#000" }
-              : { left: cx, backgroundColor: PILL_GRAY, border: "1px solid #B1B1B1" }
+              : { left: cx, backgroundColor: PILL_GRAY, border: "1px solid #6D6D6D" }
           }
         />
       ))}

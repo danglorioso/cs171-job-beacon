@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SetupButton, SetupHeader } from "../../components/SetupChrome";
 import { CREAM, PILL_GRAY, SETUP_BORDER } from "../../components/tokens";
@@ -13,8 +13,7 @@ const CONNECTABLE: Network = "Tufts_Secure";
 
 const CONNECTING_MS = 2000;
 const CONNECTED_MS = 2000;
-// Step 2 isn't built yet.
-const NEXT_STEP_ROUTE = "/home";
+const NEXT_STEP_ROUTE = "/setup/linkedin";
 
 type Phase = "list" | "connecting" | "failed" | "connected";
 
@@ -22,6 +21,14 @@ export default function WifiSetupPage() {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("list");
   const [network, setNetwork] = useState<Network | null>(null);
+
+  // Cache Components keeps this route alive (hidden) after navigating away; start fresh on every return.
+  useLayoutEffect(() => {
+    return () => {
+      setPhase("list");
+      setNetwork(null);
+    };
+  }, []);
 
   useEffect(() => {
     if (phase === "connecting") {
