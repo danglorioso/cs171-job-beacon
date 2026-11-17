@@ -1,41 +1,48 @@
 import Link from "next/link";
+import BeaconIcon from "./components/BeaconIcon";
 
-function BeaconIcon() {
+const CREAM = "#F3F3EF";
+const BEGIN_GREEN = "#DCE8D3";
+
+function ArrowIcon() {
   return (
-    <svg
-      width="1em"
-      height="1em"
-      viewBox="0 0 24 24"
-      fill="none"
-      className="inline-block align-[-0.1em]"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9.5" stroke="#7C8FE0" strokeWidth="1.6" />
-      <circle cx="12" cy="12" r="6" stroke="#7C8FE0" strokeWidth="1.6" />
-      <circle cx="12" cy="12" r="2.4" fill="#7C8FE0" />
+    <svg width="21" height="19" viewBox="0 0 20 18" fill="none" aria-hidden="true">
+      <path
+        d="M1 9h17M10.5 1.5 18 9l-7.5 7.5"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
 export default function Welcome() {
   return (
-    <div className="flex h-full min-h-full flex-col items-center justify-center gap-7 bg-[#F2F0E7] px-10 text-center text-neutral-900">
-      <div className="text-[28px] font-extrabold leading-tight sm:text-[32px]">
-        <p>Hello,</p>
-        <p className="flex items-center justify-center gap-2">
-          Welcome to <BeaconIcon /> Job Beacon!
-        </p>
-      </div>
+    <div className="relative h-full min-h-full text-black" style={{ backgroundColor: CREAM }}>
+      <h1 className="absolute inset-x-0 top-[78px] text-center text-[38px] font-bold leading-[46px]">
+        Hello,
+      </h1>
+      <p className="absolute inset-x-0 top-[135px] flex items-center justify-center text-[38px] font-bold leading-[46px]">
+        Welcome to
+        <span className="ml-[17px] mr-[7px] flex">
+          <BeaconIcon size={41} />
+        </span>
+        Job Beacon!
+      </p>
 
-      <p className="text-lg text-neutral-800">
+      <p className="absolute inset-x-0 top-[223px] text-center text-[24.5px] leading-[29px]">
         Let&rsquo;s set up your job preferences:
       </p>
 
       <Link
         href="/home"
-        className="flex items-center gap-2 rounded-xl border-2 border-neutral-900 bg-[#D9E8CE] px-8 py-3.5 text-lg font-extrabold tracking-wide text-neutral-900"
+        className="absolute left-1/2 top-[284px] flex h-[54px] w-[249px] -translate-x-1/2 items-center justify-center gap-[10px] rounded-[10px] border-[1.5px] border-black pt-[4px] text-[26px] font-bold leading-none"
+        style={{ backgroundColor: BEGIN_GREEN }}
       >
-        BEGIN <span aria-hidden="true">&rarr;</span>
+        BEGIN
+        <ArrowIcon />
       </Link>
     </div>
   );

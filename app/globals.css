@@ -15,8 +15,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -30,7 +29,7 @@ html,
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), sans-serif;
 }
 
 /* Real phone: pointer coarse / no hover -> fill actual viewport, no mock bezel. */
@@ -41,10 +40,6 @@ body {
   margin: 0 auto;
   overflow: hidden;
   background: var(--background);
-}
-
-.device-frame__island {
-  display: none;
 }
 
 .device-frame__screen {
@@ -66,24 +61,11 @@ body {
   }
 
   .device-frame {
-    width: var(--device-width);
-    height: var(--device-height);
+    width: calc(var(--device-width) + 2 * var(--device-bezel));
+    height: calc(var(--device-height) + 2 * var(--device-bezel));
     margin: 24px auto;
     border-radius: var(--device-radius);
     border: var(--device-bezel) solid #000;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-  }
-
-  .device-frame__island {
-    display: block;
-    position: absolute;
-    top: 50%;
-    left: 14px;
-    transform: translateY(-50%);
-    width: 36px;
-    height: 120px;
-    background: #000;
-    border-radius: 20px;
-    z-index: 50;
   }
 }
