@@ -8,8 +8,7 @@ import { CREAM, PILL_GRAY } from "../../components/tokens";
 import { LINKEDIN_LINKED_EVENT } from "../../components/wizard";
 
 const CONNECTED_MS = 2000;
-// Step 3 isn't built yet.
-const NEXT_STEP_ROUTE = "/home";
+const NEXT_STEP_ROUTE = "/setup/preferences";
 
 function StepButton({
   onClick,

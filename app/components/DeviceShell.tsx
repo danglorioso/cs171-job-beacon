@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import JobAlertScreen from "./JobAlertScreen";
+import { clearPreferences } from "./preferences";
 import { LINKEDIN_LINKED_EVENT } from "./wizard";
 
 // Alerts can't arrive before boot-up and setup are finished: only home, notifications, settings, and interview prep.
@@ -22,6 +23,7 @@ export default function DeviceShell({ children }: { children: ReactNode }) {
   }
 
   function resetSimulation() {
+    clearPreferences();
     // A full reload (not router.push) is required: it clears all in-memory state and replays boot even when already on "/".
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");
