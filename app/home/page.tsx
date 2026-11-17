@@ -93,9 +93,14 @@ export default function HomeScreen() {
         <BeaconIcon size={34} />
         <span className="ml-[10px] text-[28px] font-bold leading-none">Job Beacon</span>
 
-        <span className="absolute left-[51.4%] -translate-x-1/2 text-[24px] leading-none">
+        <button
+          type="button"
+          aria-label="Put screen to sleep"
+          onClick={() => setAsleep(true)}
+          className="absolute left-[51.4%] -translate-x-1/2 text-[24px] leading-none"
+        >
           {time ?? "--:--"}
-        </span>
+        </button>
 
         <div className="ml-auto flex items-center gap-[30px]">
           <button type="button" aria-label="Notifications" className="flex">

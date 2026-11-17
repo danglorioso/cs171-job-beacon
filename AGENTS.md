@@ -73,7 +73,7 @@ Screenshot the real rendered app and compare it to the reference. Checking marku
 | Route | Screen | Notes |
 |---|---|---|
 | `/` | Welcome | "BEGIN" links to `/home`. A 3-page setup flow will be inserted between Welcome and Home later. |
-| `/home` | Home (awake) | Live clock. Bell, gear, and Practice buttons are not wired yet. |
+| `/home` | Home (awake) | Live clock. Tapping the time puts the screen to sleep immediately. Bell, gear, and Practice buttons are not wired yet. |
 | `/home` | Home (sleeping) | Shown after 60 s with no taps. Tapping anywhere wakes it; that first tap does not trigger the button under it. |
 | any | Job alert | Triggered by the Wizard-of-Oz button. Replaces the current screen and lights the simulated beacon. Never auto-sleeps. Dismissed by the X, or by tapping anywhere except See Job / Manage Alerts / Practice. Dismissing always lands on `/home`, awake. See Job, Manage Alerts, and Practice are not wired yet. |
 
