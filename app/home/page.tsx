@@ -10,6 +10,7 @@ import {
   LongArrowIcon,
   MicIcon,
 } from "../components/icons";
+import { formatSalary, usePreferences, type Preferences } from "../components/preferences";
 import { CenteredBrandHeader, StatusPills } from "../components/StatusChrome";
 import { ACTION_BLUE, CREAM, GOLD, PILL_GRAY } from "../components/tokens";
 
@@ -32,15 +33,24 @@ function useClock() {
   return time;
 }
 
-const MUST_HAVES = [
-  "Full-time",
-  "≤ 30 mins from Medford, MA",
-  "100+ employees",
-  "Health insurance",
-];
+const sentenceCase = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
+
+// Home-screen wording follows the home Figma; any field not saved yet shows that design's example.
+function mustHaves(p: Preferences): string[] {
+  const range = p.locationRangeMiles === null ? "≤ 30 mins" : `≤ ${p.locationRangeMiles} miles`;
+  const pills = [
+    p.jobType ?? "Full-time",
+    `${range} from ${p.location ?? "Medford, MA"}`,
+    p.companySizeMin === null ? "100+ employees" : `${p.companySizeMin.toLocaleString("en-US")}+ employees`,
+    p.benefits.length === 0 ? "Health insurance" : p.benefits.map(sentenceCase).join(", "),
+  ];
+  if (p.salaryMinPerHour !== null) pills.splice(2, 0, formatSalary(p.salaryMinPerHour));
+  return pills;
+}
 
 export default function HomeScreen() {
   const time = useClock();
+  const [prefs] = usePreferences();
   const [asleep, setAsleep] = useState(false);
   const [lastActivity, setLastActivity] = useState(0);
 
@@ -129,10 +139,10 @@ export default function HomeScreen() {
           <div className="mt-auto">
             <p className="text-[15px] leading-[18px]">YOUR MUST-HAVES</p>
             <div className="mt-[12px] flex flex-wrap gap-[7px]">
-              {MUST_HAVES.map((tag) => (
+              {mustHaves(prefs).map((tag) => (
                 <span
                   key={tag}
-                  className="flex h-[29px] items-center rounded-[5px] px-[7px] text-[15px] leading-none"
+                  className="h-[29px] max-w-full truncate rounded-[5px] px-[7px] text-[15px] leading-[29px]"
                   style={{ backgroundColor: PILL_GRAY }}
                 >
                   {tag}
