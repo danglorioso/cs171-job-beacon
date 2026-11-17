@@ -68,14 +68,14 @@ export function clearPreferences() {
   listeners.forEach((l) => l());
 }
 
+/** All required fields are set. Benefits are optional. */
 export function isComplete(p: Preferences) {
   return (
     p.location !== null &&
     p.jobType !== null &&
     p.salaryMinPerHour !== null &&
     p.locationRangeMiles !== null &&
-    p.companySizeMin !== null &&
-    p.benefits.length > 0
+    p.companySizeMin !== null
   );
 }
 
