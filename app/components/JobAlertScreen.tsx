@@ -2,11 +2,8 @@ import type { MouseEvent } from "react";
 import { CenteredBrandHeader, StatusPills } from "./StatusChrome";
 import { ACTION_BLUE, CREAM } from "./tokens";
 
-function stop(e: MouseEvent) {
-  e.stopPropagation();
-}
+export default function JobAlertScreen({ onDismiss, onSeeJob, onPractice, onManageAlerts }: { onDismiss: () => void; onSeeJob: () => void; onPractice: () => void; onManageAlerts: () => void }) {
 
-export default function JobAlertScreen({ onDismiss, onSeeJob, onPractice }: { onDismiss: () => void; onSeeJob: () => void; onPractice: () => void }) {
   function stopAndRun(action: () => void) {
     return (event: MouseEvent) => {
       event.stopPropagation();
@@ -48,8 +45,8 @@ export default function JobAlertScreen({ onDismiss, onSeeJob, onPractice }: { on
 
           <button
             type="button"
-            onClick={stop}
-            className="absolute right-[16px] top-[143px] text-[15.75px] leading-[18px]"
+            onClick={stopAndRun(onManageAlerts)}
+            className="absolute right-[16px] top-[143px] cursor-pointer text-[15.75px] leading-[18px]"
             style={{ color: ACTION_BLUE }}
           >
             Manage Alerts

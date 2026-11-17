@@ -11,7 +11,7 @@ const ALERT_ALLOWED_ROUTES = ["/home"];
 
 export default function DeviceShell({ children }: { children: ReactNode }) {
   const [alertActive, setAlertActive] = useState(false);
-  const [alertDestination, setAlertDestination] = useState<"/job" | "/practice" | null>(null);
+  const [alertDestination, setAlertDestination] = useState<"/job" | "/practice" | "/settings/alarm" | null>(null);
   const pathname = usePathname();
   const router = useRouter();
   const alertAllowed = ALERT_ALLOWED_ROUTES.some(
@@ -39,7 +39,7 @@ export default function DeviceShell({ children }: { children: ReactNode }) {
     window.location.assign("/");
   }
 
-  function navigateFromAlert(href: "/job" | "/practice") {
+  function navigateFromAlert(href: "/job" | "/practice" | "/settings/alarm") {
     setAlertDestination(href);
     router.push(href);
   }
@@ -63,7 +63,7 @@ export default function DeviceShell({ children }: { children: ReactNode }) {
 
       <div className="device-frame">
         <div className="device-frame__screen">
-          {alertActive ? <JobAlertScreen onDismiss={dismissAlert} onSeeJob={() => navigateFromAlert("/job")} onPractice={() => navigateFromAlert("/practice")} /> : children}
+          {alertActive ? <JobAlertScreen onDismiss={dismissAlert} onSeeJob={() => navigateFromAlert("/job")} onPractice={() => navigateFromAlert("/practice")} onManageAlerts={() => navigateFromAlert("/settings/alarm")} /> : children}
         </div>
       </div>
 
