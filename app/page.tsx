@@ -1,8 +1,6 @@
 import Link from "next/link";
 import BeaconIcon from "./components/BeaconIcon";
-
-const CREAM = "#F3F3EF";
-const BEGIN_GREEN = "#DCE8D3";
+import { BEGIN_GREEN, CREAM } from "./components/tokens";
 
 function ArrowIcon() {
   return (
