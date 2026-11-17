@@ -37,6 +37,7 @@ Job Beacon is an alarm-clock-like physical device with a beacon on top that ligh
 - The frame lives in `app/components/DeviceShell.tsx` (`.device-frame` / `.device-frame__screen`) and `app/globals.css`. Do not change its dimensions without team approval.
 - Prototype-testing controls appear **only in the desktop view, outside the bezel**, and are hidden on a real iPhone:
   - a **Wizard-of-Oz "Trigger job alert" button** below the frame, which shows the job alert screen from any route;
+  - a **"Reset simulation" button** next to it. It does a full page reload of `/`, which clears all in-memory state and replays the boot-up screen, like power-cycling the device. If prototype state is ever persisted (e.g. setup answers in `localStorage`), clear it here too.
   - a **simulated beacon** above the frame on every screen. When it's off, it's a dashed outline dome (418 × 103, matching the Figma references). While an alert is showing, it's a solid yellow glowing dome (486 × 115). The dashes are light gray (`#D9D9D9`) rather than the references' black, so they show against the dark desktop backdrop.
   These will move to a separate facilitator/admin side later. Don't put testing controls inside the phone screen.
 - Font: **Inter** everywhere (loaded with `next/font/google` in `app/layout.tsx`). Some Figma frames (e.g. boot-up) were drawn in Roboto; the team decided to keep Inter and match the reference **text widths**. Letter heights will differ slightly on those frames.

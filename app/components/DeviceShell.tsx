@@ -14,6 +14,12 @@ export default function DeviceShell({ children }: { children: ReactNode }) {
     if (pathname !== "/home") router.push("/home");
   }
 
+  function resetSimulation() {
+    // A full reload (not router.push) is required: it clears all in-memory state and replays boot even when already on "/".
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/");
+  }
+
   return (
     <div className="device-stage">
       <div className="beacon-sim" data-on={alertActive} aria-hidden="true">
@@ -38,14 +44,23 @@ export default function DeviceShell({ children }: { children: ReactNode }) {
       </div>
 
       <div className="wizard-controls">
-        <button
-          type="button"
-          onClick={() => setAlertActive(true)}
-          disabled={alertActive}
-          className="rounded-md border border-neutral-500 bg-neutral-800 px-4 py-2 text-sm font-medium text-white enabled:hover:bg-neutral-700 disabled:opacity-40"
-        >
-          {alertActive ? "Job alert showing" : "Trigger job alert (Wizard of Oz)"}
-        </button>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={() => setAlertActive(true)}
+            disabled={alertActive}
+            className="rounded-md border border-neutral-500 bg-neutral-800 px-4 py-2 text-sm font-medium text-white enabled:hover:bg-neutral-700 disabled:opacity-40"
+          >
+            {alertActive ? "Job alert showing" : "Trigger job alert (Wizard of Oz)"}
+          </button>
+          <button
+            type="button"
+            onClick={resetSimulation}
+            className="rounded-md border border-neutral-500 bg-neutral-800 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700"
+          >
+            Reset simulation
+          </button>
+        </div>
       </div>
     </div>
   );
