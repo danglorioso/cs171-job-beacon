@@ -129,13 +129,14 @@ export default function HomeScreen() {
             <p className="mt-[4px] text-[20px] font-bold leading-[24px]">
               3 saved jobs &bull; 2 applied
             </p>
-            <p
-              className="mt-[6px] flex items-center gap-[7px] text-[15px] leading-[18px]"
+            <Link
+              href="/notifications"
+              className="mt-[6px] flex w-fit cursor-pointer items-center gap-[7px] text-[15px] leading-[18px]"
               style={{ color: GOLD }}
             >
               Northfield Dynamics closes in 2 days (11/11)
               <LongArrowIcon />
-            </p>
+            </Link>
           </section>
 
           <section className="flex min-h-0 flex-1 flex-col rounded-[17px] bg-white pt-[15px] px-[23px]">
