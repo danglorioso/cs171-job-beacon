@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import BeaconIcon from "../components/BeaconIcon";
+import JobBeaconHeader, { useLiveClock } from "../components/JobBeaconHeader";
 import {
-  BellIcon,
   BookmarkIcon,
-  GearIcon,
   HourglassIcon,
   LongArrowIcon,
   MicIcon,
@@ -15,23 +13,6 @@ import { ACTION_BLUE, CREAM, GOLD, PILL_GRAY } from "../components/tokens";
 
 const SLEEP_AFTER_MS = 60_000;
 
-function useClock() {
-  const [time, setTime] = useState<string | null>(null);
-
-  useEffect(() => {
-    function tick() {
-      setTime(
-        new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
-      );
-    }
-    tick();
-    const id = setInterval(tick, 15_000);
-    return () => clearInterval(id);
-  }, []);
-
-  return time;
-}
-
 const MUST_HAVES = [
   "Full-time",
   "≤ 30 mins from Medford, MA",
@@ -40,7 +21,7 @@ const MUST_HAVES = [
 ];
 
 export default function HomeScreen() {
-  const time = useClock();
+  const time = useLiveClock();
   const [asleep, setAsleep] = useState(false);
   const [lastActivity, setLastActivity] = useState(0);
 
@@ -89,28 +70,7 @@ export default function HomeScreen() {
       className="flex h-full min-h-full flex-col text-black"
       onPointerDown={handleActivity}
     >
-      <header className="relative flex h-[62px] shrink-0 items-center bg-white pl-[37px] pr-[35px]">
-        <BeaconIcon size={34} />
-        <span className="ml-[10px] text-[28px] font-bold leading-none">Job Beacon</span>
-
-        <button
-          type="button"
-          aria-label="Put screen to sleep"
-          onClick={() => setAsleep(true)}
-          className="absolute left-[51.4%] -translate-x-1/2 text-[24px] leading-none"
-        >
-          {time ?? "--:--"}
-        </button>
-
-        <div className="ml-auto flex items-center gap-[30px]">
-          <button type="button" aria-label="Notifications" className="flex">
-            <BellIcon />
-          </button>
-          <button type="button" aria-label="Settings" className="flex">
-            <GearIcon />
-          </button>
-        </div>
-      </header>
+      <JobBeaconHeader time={time ?? "--:--"} onTimeClick={() => setAsleep(true)} />
 
       <main
         className="grid flex-1 min-h-0 grid-cols-[400fr_383fr] gap-x-[22px] pt-[16px] pb-[20px] pl-[24px] pr-[25px]"
