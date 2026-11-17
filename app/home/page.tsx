@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+const SLEEP_AFTER_MS = 60_000;
+
 function BeaconIcon({ className = "" }: { className?: string }) {
   return (
     <svg
@@ -116,9 +118,78 @@ const MUST_HAVES = [
 
 export default function HomeScreen() {
   const time = useClock();
+  const [asleep, setAsleep] = useState(false);
+  const [lastActivity, setLastActivity] = useState(0);
+
+  useEffect(() => {
+    if (asleep) return;
+    const id = setTimeout(() => setAsleep(true), SLEEP_AFTER_MS);
+    return () => clearTimeout(id);
+  }, [asleep, lastActivity]);
+
+  function handleActivity() {
+    setLastActivity(Date.now());
+    if (asleep) setAsleep(false);
+  }
+
+  function blockWhileAsleep(e: React.MouseEvent) {
+    if (asleep) e.stopPropagation();
+  }
+
+  if (asleep) {
+    const [clockMain, clockPeriod] = (time ?? "--:--").split(" ");
+    return (
+      <div
+        className="flex h-full min-h-full flex-col"
+        onPointerDown={handleActivity}
+        onClickCapture={blockWhileAsleep}
+      >
+        <header className="flex h-12 shrink-0 items-center justify-center border-b border-neutral-200 bg-white px-4">
+          <div className="flex items-center gap-1.5 text-[15px] font-extrabold text-neutral-900">
+            <BeaconIcon className="text-lg" />
+            Job Beacon
+          </div>
+        </header>
+
+        <main className="flex flex-1 min-h-0 flex-col items-center justify-center gap-2.5 bg-[#F2F0E7] px-4 text-center">
+          <div className="flex items-baseline gap-2">
+            <span className="text-[54px] font-extrabold leading-none text-neutral-900">
+              {clockMain}
+            </span>
+            <span className="text-2xl text-neutral-900">{clockPeriod}</span>
+          </div>
+          <p className="text-xs text-neutral-600">
+            312 new posts scanned today &bull; 0 matches
+          </p>
+
+          <div className="mt-4 flex w-full items-stretch gap-2.5">
+            <div className="flex flex-1 items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-[11px] font-medium text-neutral-700">
+              <HourglassIcon />
+              NO NEW JOBS &bull; CHECKED 4 MINS AGO
+            </div>
+            <div className="flex flex-1 items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2.5">
+              <span className="flex items-center gap-1.5 text-[11px] font-medium text-neutral-700">
+                <MicIcon />
+                INTERVIEW PRACTICE
+              </span>
+              <button
+                type="button"
+                className="shrink-0 rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-bold text-white"
+              >
+                Practice
+              </button>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex h-full min-h-full flex-col">
+    <div
+      className="flex h-full min-h-full flex-col"
+      onPointerDown={handleActivity}
+    >
       <header className="flex h-12 shrink-0 items-center justify-between border-b border-neutral-200 bg-white px-4">
         <div className="flex items-center gap-1.5 text-[15px] font-extrabold text-neutral-900">
           <BeaconIcon className="text-lg" />
