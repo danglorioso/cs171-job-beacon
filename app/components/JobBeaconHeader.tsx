@@ -32,7 +32,7 @@ export default function JobBeaconHeader({ time, onTimeClick }: { time: string; o
       )}
       <div className="ml-auto flex items-center gap-[30px]">
         <button type="button" aria-label="Notifications" onClick={() => router.push("/notifications")} className="flex cursor-pointer"><BellIcon /></button>
-        <button type="button" aria-label="Settings" className="flex cursor-pointer"><GearIcon /></button>
+        <button type="button" aria-label="Settings" onClick={() => router.push("/settings")} className="flex cursor-pointer"><GearIcon /></button>
       </div>
     </header>
   );
