@@ -82,20 +82,23 @@ body {
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
   }
 
-  /* Space is always reserved so the frame doesn't jump when the beacon lights. */
+  /* Sized to the lit dome so the frame doesn't jump when the beacon lights;
+     the unlit dashed dome is smaller in the Figma references. */
   .beacon-sim {
-    display: block;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 486px;
+    height: 115px;
+  }
+
+  .beacon-sim__lit {
     width: 486px;
     height: 115px;
     background: #ffff54;
     border: 1px solid #000;
     border-bottom: none;
     border-radius: 50% 50% 0 0 / 50% 50% 0 0;
-    visibility: hidden;
-  }
-
-  .beacon-sim[data-on="true"] {
-    visibility: visible;
     box-shadow: 0 0 48px 14px rgba(255, 255, 84, 0.7);
   }
 

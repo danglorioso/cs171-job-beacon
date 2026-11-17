@@ -16,7 +16,20 @@ export default function DeviceShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="device-stage">
-      <div className="beacon-sim" data-on={alertActive} aria-hidden="true" />
+      <div className="beacon-sim" data-on={alertActive} aria-hidden="true">
+        {alertActive ? (
+          <div className="beacon-sim__lit" />
+        ) : (
+          <svg width="418" height="103" viewBox="0 0 418 103" fill="none" className="mb-[1.5px]">
+            <path
+              d="M1.75 101.25V51.5A207.25 49.75 0 0 1 416.25 51.5V101.25Z"
+              stroke="#D9D9D9"
+              strokeWidth="3.5"
+              strokeDasharray="13.3 12.4"
+            />
+          </svg>
+        )}
+      </div>
 
       <div className="device-frame">
         <div className="device-frame__screen">
