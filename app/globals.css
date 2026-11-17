@@ -107,6 +107,20 @@ body {
   display: none;
 }
 
+.notifications-list {
+  scrollbar-color: #8e8e8e transparent;
+  scrollbar-width: thin;
+}
+
+.notifications-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.notifications-list::-webkit-scrollbar-thumb {
+  background: #8e8e8e;
+  border-radius: 999px;
+}
+
 /* Desktop / testing: pointer fine + hover capable -> fixed iPhone 17-class frame. */
 @media (hover: hover) and (pointer: fine) {
   html,
