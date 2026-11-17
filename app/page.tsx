@@ -44,7 +44,7 @@ function Welcome() {
       </p>
 
       <Link
-        href="/home"
+        href="/setup/wifi"
         className="absolute left-1/2 top-[284px] flex h-[54px] w-[249px] -translate-x-1/2 items-center justify-center gap-[10px] rounded-[10px] border-[1.5px] border-black pt-[4px] text-[26px] font-bold leading-none"
         style={{ backgroundColor: BEGIN_GREEN }}
       >

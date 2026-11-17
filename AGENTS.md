@@ -74,7 +74,8 @@ Screenshot the real rendered app and compare it to the reference. Checking marku
 | Route | Screen | Notes |
 |---|---|---|
 | `/` | Boot-up | Shown on every fresh load of `/`, which is also what launching the installed PWA opens. A progress bar fills over 5 s, then Welcome appears (`app/components/BootGate.tsx`). Loading `/home` directly skips it. |
-| `/` | Welcome | Shown after boot. "BEGIN" links to `/home`. A 3-page setup flow will be inserted between Welcome and Home later. |
+| `/` | Welcome | Shown after boot. "BEGIN" links to `/setup/wifi`. |
+| `/setup/wifi` | Setup step 1: Wi-Fi | Lists Tufts_Secure, Tufts_Wireless, and Other. Choosing one shows Connecting... for 2 s. **Prototype rule:** only Tufts_Secure connects (no password), and the other two always end on Connection Failed. Cancel and Go Back return to the list. Connected! shows for 2 s, then goes to `/home` until step 2 exists (`NEXT_STEP_ROUTE`). The design's username+password, password-only, and WLAN-redirect screens aren't built because no network leads to them. If they're added, use the iPhone's native keyboard (team decision), not the keyboard drawn in the design. |
 | `/home` | Home (awake) | Live clock. Tapping the time puts the screen to sleep immediately. Bell, gear, and Practice buttons are not wired yet. |
 | `/home` | Home (sleeping) | Shown after 60 s with no taps. Tapping anywhere wakes it; that first tap does not trigger the button under it. |
 | post-setup screens | Job alert | Triggered by the Wizard-of-Oz button. Replaces the current screen and lights the simulated beacon. Never auto-sleeps. Dismissed by the X, or by tapping anywhere except See Job / Manage Alerts / Practice. Dismissing always lands on `/home`, awake. See Job, Manage Alerts, and Practice are not wired yet. |
@@ -85,6 +86,8 @@ Shared pieces (in `app/components/`):
 - `StatusChrome.tsx`: `CenteredBrandHeader` and `StatusPills`, the bottom pill bar shared by the sleep and alert screens.
 - `JobAlertScreen.tsx`: the job alert screen. `DeviceShell.tsx`: the device frame, alert state, beacon dome, and trigger button.
 - `icons.tsx`: the icon SVGs. `tokens.ts`: the colors.
+- `SetupChrome.tsx`: `SetupHeader` ("Step N of 3" plus progress dots) and `SetupButton` (gray bordered button), shared by all setup steps.
+- `BootGate.tsx`: the boot-up screen. It wraps Welcome and swaps to it after 5 s.
 
 Colors in `tokens.ts`:
 
@@ -97,6 +100,7 @@ Colors in `tokens.ts`:
 | Logo stroke / fill | `#1F48F5` / `#D0DBFC` | sampled from reference PNG |
 | Beacon dome | `#FFFF54` | sampled from reference PNG |
 | Boot progress track / fill | `#E2E2E2` / `#999999` | sampled from reference PNG |
+| Setup list/button border | `#A6A6A6` | sampled from reference PNG (low-res overview) |
 | BEGIN button green | `#DCE8D3` | **estimate** (no saved reference file) |
 
 - The bell, gear, mic, and bookmark icons use Material icon shapes as stand-ins. The hourglass, arrows, and logo are hand-drawn SVGs. Swap in exported Figma SVGs when available.
