@@ -36,7 +36,7 @@ Job Beacon is an alarm-clock-like physical device with a beacon on top that ligh
 - Real iPhone (touch): the app fills the viewport and respects `env(safe-area-inset-*)`, so content is inset slightly from the real Dynamic Island.
 - The frame lives in `app/components/DeviceShell.tsx` (`.device-frame` / `.device-frame__screen`) and `app/globals.css`. Do not change its dimensions without team approval.
 - Prototype-testing controls appear **only in the desktop view, outside the bezel**, and are hidden on a real iPhone:
-  - a **Wizard-of-Oz "Trigger job alert" button** below the frame, which shows the job alert screen from any route;
+  - a **Wizard-of-Oz "Trigger job alert" button** below the frame. It's enabled only on the home screens (awake and asleep), notifications, settings, and interview prep. It's disabled during boot-up, on Welcome, and during setup. The allowed routes are listed in `ALERT_ALLOWED_ROUTES` in `DeviceShell.tsx`, which currently contains only `/home`. **Add the notifications, settings, and interview prep routes there when you build those screens.**
   - a **"Reset simulation" button** next to it. It does a full page reload of `/`, which clears all in-memory state and replays the boot-up screen, like power-cycling the device. If prototype state is ever persisted (e.g. setup answers in `localStorage`), clear it here too.
   - a **simulated beacon** above the frame on every screen. When it's off, it's a dashed outline dome (418 × 103, matching the Figma references). While an alert is showing, it's a solid yellow glowing dome (486 × 115). The dashes are light gray (`#D9D9D9`) rather than the references' black, so they show against the dark desktop backdrop.
   These will move to a separate facilitator/admin side later. Don't put testing controls inside the phone screen.
@@ -77,7 +77,7 @@ Screenshot the real rendered app and compare it to the reference. Checking marku
 | `/` | Welcome | Shown after boot. "BEGIN" links to `/home`. A 3-page setup flow will be inserted between Welcome and Home later. |
 | `/home` | Home (awake) | Live clock. Tapping the time puts the screen to sleep immediately. Bell, gear, and Practice buttons are not wired yet. |
 | `/home` | Home (sleeping) | Shown after 60 s with no taps. Tapping anywhere wakes it; that first tap does not trigger the button under it. |
-| any | Job alert | Triggered by the Wizard-of-Oz button. Replaces the current screen and lights the simulated beacon. Never auto-sleeps. Dismissed by the X, or by tapping anywhere except See Job / Manage Alerts / Practice. Dismissing always lands on `/home`, awake. See Job, Manage Alerts, and Practice are not wired yet. |
+| post-setup screens | Job alert | Triggered by the Wizard-of-Oz button. Replaces the current screen and lights the simulated beacon. Never auto-sleeps. Dismissed by the X, or by tapping anywhere except See Job / Manage Alerts / Practice. Dismissing always lands on `/home`, awake. See Job, Manage Alerts, and Practice are not wired yet. |
 
 Shared pieces (in `app/components/`):
 
