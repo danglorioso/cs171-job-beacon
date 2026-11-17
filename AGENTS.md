@@ -34,7 +34,11 @@ Job Beacon is an alarm-clock-like physical device with a beacon on top that ligh
 - PWA manifest (`public/manifest.json`) locks orientation to `landscape`.
 - Desktop browser (mouse/trackpad, detected with `@media (hover: hover) and (pointer: fine)`): the app renders inside a device frame whose interior is exactly the 852 × 393 Figma canvas, with rounded corners and a black bezel. There is no dynamic island in the frame.
 - Real iPhone (touch): the app fills the viewport and respects `env(safe-area-inset-*)`, so content is inset slightly from the real Dynamic Island.
-- The frame lives in `app/layout.tsx` (`.device-frame` / `.device-frame__screen`) and `app/globals.css`. Do not change its dimensions without team approval.
+- The frame lives in `app/components/DeviceShell.tsx` (`.device-frame` / `.device-frame__screen`) and `app/globals.css`. Do not change its dimensions without team approval.
+- Prototype-testing controls appear **only in the desktop view, outside the bezel**, and are hidden on a real iPhone:
+  - a **Wizard-of-Oz "Trigger job alert" button** below the frame, which shows the job alert screen from any route;
+  - a **simulated beacon** above the frame on every screen. When it's off, it's a dashed outline dome (418 × 103, matching the Figma references). While an alert is showing, it's a solid yellow glowing dome (486 × 115). The dashes are light gray (`#D9D9D9`) rather than the references' black, so they show against the dark desktop backdrop.
+  These will move to a separate facilitator/admin side later. Don't put testing controls inside the phone screen.
 - Font: **Inter** (loaded with `next/font/google` in `app/layout.tsx`).
 
 ## Implementing a Figma screen
@@ -53,37 +57,44 @@ Screenshot the real rendered app and compare it to the reference. Checking marku
 # Start the dev server, wait until it responds, then (macOS Chrome path; adjust for your OS):
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --headless=new --disable-gpu --no-sandbox \
-  --window-size=912,480 \
+  --window-size=912,660 \
   --screenshot=/tmp/out.png \
   --virtual-time-budget=4000 --hide-scrollbars \
   http://localhost:3000/home
 ```
 
-- With `--window-size=912,480`, the 852 × 393 screen starts at pixel (30, 34) in the capture.
+- With `--window-size=912,660`, the 852 × 393 screen starts at pixel (30, 149) in the capture. That's 24px of page padding, plus 115px reserved for the beacon dome, plus the 10px bezel.
 - `--virtual-time-budget=65000` fast-forwards 65 seconds, which captures the `/home` sleep state.
-- For exact matching, measure the screenshot with Python + Pillow (PIL): find the bounding box of dark text pixels for each line and compare widths and centers to the scaled reference values. Aim for within 1–2 px.
+- States that need a click (such as the job alert) can't be captured with `--screenshot` alone. Drive Chrome with `--remote-debugging-port` over the DevTools protocol (Node 22 has a built-in `WebSocket`), click the element with `Runtime.evaluate`, then call `Page.captureScreenshot`.
+- For exact matching, measure **both** the reference PNG and your screenshot with Python + Pillow (PIL). Sample exact hex colors from the reference, find the bounding box of the dark text pixels on each line, and compare widths and centers after scaling. Aim for within 1–2 px.
 
 ## Current state
 
 | Route | Screen | Notes |
 |---|---|---|
 | `/` | Welcome | "BEGIN" links to `/home`. A 3-page setup flow will be inserted between Welcome and Home later. |
-| `/home` | Home (awake) | Live clock. Bell, gear, and Practice buttons are not wired yet. |
+| `/home` | Home (awake) | Live clock. Tapping the time puts the screen to sleep immediately. Bell, gear, and Practice buttons are not wired yet. |
 | `/home` | Home (sleeping) | Shown after 60 s with no taps. Tapping anywhere wakes it; that first tap does not trigger the button under it. |
+| any | Job alert | Triggered by the Wizard-of-Oz button. Replaces the current screen and lights the simulated beacon. Never auto-sleeps. Dismissed by the X, or by tapping anywhere except See Job / Manage Alerts / Practice. Dismissing always lands on `/home`, awake. See Job, Manage Alerts, and Practice are not wired yet. |
 
-Shared pieces:
+Shared pieces (in `app/components/`):
 
-- `app/components/BeaconIcon.tsx`: the radar-style Job Beacon logo, used on every screen.
-- Colors currently in use, **estimated from screenshots** (replace them with Figma Dev Mode values when available):
+- `BeaconIcon.tsx`: the radar-style Job Beacon logo, used on every screen.
+- `StatusChrome.tsx`: `CenteredBrandHeader` and `StatusPills`, the bottom pill bar shared by the sleep and alert screens.
+- `JobAlertScreen.tsx`: the job alert screen. `DeviceShell.tsx`: the device frame, alert state, beacon dome, and trigger button.
+- `icons.tsx`: the icon SVGs. `tokens.ts`: the colors.
 
-| Use | Hex |
-|---|---|
-| Cream background | `#F3F3EF` |
-| Must-have pill gray | `#D9D9D9` |
-| Gold link text | `#C9A22F` |
-| Practice button blue | `#505EF5` |
-| BEGIN button green | `#DCE8D3` |
-| Logo stroke / fill | `#3B63E0` / `#C9D3F8` |
+Colors in `tokens.ts`:
+
+| Use | Hex | Source |
+|---|---|---|
+| Cream background | `#F3F3F0` | sampled from reference PNG |
+| Must-have pill gray | `#D9D9D9` | sampled from reference PNG |
+| Gold link text | `#C39D34` | sampled from reference PNG |
+| Action blue (See Job, Practice, Manage Alerts) | `#4F5BF6` | sampled from reference PNG |
+| Logo stroke / fill | `#1F48F5` / `#D0DBFC` | sampled from reference PNG |
+| Beacon dome | `#FFFF54` | sampled from reference PNG |
+| BEGIN button green | `#DCE8D3` | **estimate** (no saved reference file) |
 
 - The bell, gear, mic, and bookmark icons use Material icon shapes as stand-ins. The hourglass, arrows, and logo are hand-drawn SVGs. Swap in exported Figma SVGs when available.
 

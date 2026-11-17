@@ -53,6 +53,12 @@ body {
   padding-right: env(safe-area-inset-right);
 }
 
+/* Prototype-testing controls exist only in the desktop view. */
+.beacon-sim,
+.wizard-controls {
+  display: none;
+}
+
 .notifications-list {
   scrollbar-color: #8e8e8e transparent;
   scrollbar-width: thin;
@@ -74,12 +80,44 @@ body {
     background: var(--backdrop);
   }
 
+  .device-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 0;
+  }
+
   .device-frame {
     width: calc(var(--device-width) + 2 * var(--device-bezel));
     height: calc(var(--device-height) + 2 * var(--device-bezel));
-    margin: 24px auto;
+    margin: 0;
     border-radius: var(--device-radius);
     border: var(--device-bezel) solid #000;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Sized to the lit dome so the frame doesn't jump when the beacon lights;
+     the unlit dashed dome is smaller in the Figma references. */
+  .beacon-sim {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 486px;
+    height: 115px;
+  }
+
+  .beacon-sim__lit {
+    width: 486px;
+    height: 115px;
+    background: #ffff54;
+    border: 1px solid #000;
+    border-bottom: none;
+    border-radius: 50% 50% 0 0 / 50% 50% 0 0;
+    box-shadow: 0 0 48px 14px rgba(255, 255, 84, 0.7);
+  }
+
+  .wizard-controls {
+    display: block;
+    margin-top: 20px;
   }
 }
