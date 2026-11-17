@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import BackHeader from "../../components/BackHeader";
 import { INITIAL_NOTIFICATIONS } from "../data";
 import type { Notification } from "../types";
 import NotificationCard from "./NotificationCard";
@@ -29,10 +30,7 @@ export default function NotificationsScreen() {
 
   return (
     <div className="flex h-full min-h-full flex-col text-black" style={{ backgroundColor: CREAM }}>
-      <header className="relative flex h-[63px] shrink-0 items-center justify-center bg-white">
-        <button type="button" className="absolute left-[36px] top-[20px] text-[17px] leading-none text-[#004cff]">&lt; Home</button>
-        <h1 className="text-[20px] font-bold leading-none">Notifications</h1>
-      </header>
+      <BackHeader title="Notifications" />
       <main className="relative min-h-0 flex-1 pl-[34px] pr-[17px] pt-[13px] pb-[23px]">
         <section className="h-full rounded-[17px] bg-white py-[10px] pl-[13px] pr-0"><NotificationsList notifications={notifications} /></section>
         <button type="button" onClick={() => setNotifications([])} className="absolute bottom-[30px] right-[67px] text-[17px] leading-none text-[#004cff] cursor-pointer">Clear All</button>

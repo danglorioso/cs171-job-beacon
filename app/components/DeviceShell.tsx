@@ -1,17 +1,32 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import JobAlertScreen from "./JobAlertScreen";
 
 export default function DeviceShell({ children }: { children: ReactNode }) {
   const [alertActive, setAlertActive] = useState(false);
+  const [alertDestination, setAlertDestination] = useState<"/job" | "/practice" | null>(null);
   const pathname = usePathname();
   const router = useRouter();
+
+  useLayoutEffect(() => {
+    if (alertDestination === pathname) {
+      queueMicrotask(() => {
+        setAlertActive(false);
+        setAlertDestination(null);
+      });
+    }
+  }, [alertDestination, pathname]);
 
   function dismissAlert() {
     setAlertActive(false);
     if (pathname !== "/home") router.push("/home");
+  }
+
+  function navigateFromAlert(href: "/job" | "/practice") {
+    setAlertDestination(href);
+    router.push(href);
   }
 
   return (
@@ -33,7 +48,7 @@ export default function DeviceShell({ children }: { children: ReactNode }) {
 
       <div className="device-frame">
         <div className="device-frame__screen">
-          {alertActive ? <JobAlertScreen onDismiss={dismissAlert} /> : children}
+          {alertActive ? <JobAlertScreen onDismiss={dismissAlert} onSeeJob={() => navigateFromAlert("/job")} onPractice={() => navigateFromAlert("/practice")} /> : children}
         </div>
       </div>
 
