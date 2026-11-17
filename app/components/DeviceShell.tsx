@@ -3,12 +3,20 @@
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import JobAlertScreen from "./JobAlertScreen";
+import { clearPreferences } from "./preferences";
+import { LINKEDIN_LINKED_EVENT } from "./wizard";
+
+// Alerts can't arrive before boot-up and setup are finished: only home, notifications, settings, and interview prep.
+const ALERT_ALLOWED_ROUTES = ["/home"];
 
 export default function DeviceShell({ children }: { children: ReactNode }) {
   const [alertActive, setAlertActive] = useState(false);
   const [alertDestination, setAlertDestination] = useState<"/job" | "/practice" | null>(null);
   const pathname = usePathname();
   const router = useRouter();
+  const alertAllowed = ALERT_ALLOWED_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
 
   useLayoutEffect(() => {
     if (alertDestination === pathname) {
@@ -22,6 +30,13 @@ export default function DeviceShell({ children }: { children: ReactNode }) {
   function dismissAlert() {
     setAlertActive(false);
     if (pathname !== "/home") router.push("/home");
+  }
+
+  function resetSimulation() {
+    clearPreferences();
+    // A full reload (not router.push) is required: it clears all in-memory state and replays boot even when already on "/".
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/");
   }
 
   function navigateFromAlert(href: "/job" | "/practice") {
@@ -53,14 +68,33 @@ export default function DeviceShell({ children }: { children: ReactNode }) {
       </div>
 
       <div className="wizard-controls">
-        <button
-          type="button"
-          onClick={() => setAlertActive(true)}
-          disabled={alertActive}
-          className="rounded-md border border-neutral-500 bg-neutral-800 px-4 py-2 text-sm font-medium text-white enabled:hover:bg-neutral-700 disabled:opacity-40"
-        >
-          {alertActive ? "Job alert showing" : "Trigger job alert (Wizard of Oz)"}
-        </button>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={() => setAlertActive(true)}
+            disabled={alertActive || !alertAllowed}
+            title={alertAllowed ? undefined : "Available after boot-up and setup"}
+            className="rounded-md border border-neutral-500 bg-neutral-800 px-4 py-2 text-sm font-medium text-white enabled:hover:bg-neutral-700 disabled:opacity-40"
+          >
+            {alertActive ? "Job alert showing" : "Trigger job alert (Wizard of Oz)"}
+          </button>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event(LINKEDIN_LINKED_EVENT))}
+            disabled={pathname !== "/setup/linkedin"}
+            title={pathname === "/setup/linkedin" ? undefined : "Available on setup step 2"}
+            className="rounded-md border border-neutral-500 bg-neutral-800 px-4 py-2 text-sm font-medium text-white enabled:hover:bg-neutral-700 disabled:opacity-40"
+          >
+            Simulate LinkedIn linked
+          </button>
+          <button
+            type="button"
+            onClick={resetSimulation}
+            className="rounded-md border border-neutral-500 bg-neutral-800 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700"
+          >
+            Reset simulation
+          </button>
+        </div>
       </div>
     </div>
   );

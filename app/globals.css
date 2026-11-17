@@ -53,6 +53,54 @@ body {
   padding-right: env(safe-area-inset-right);
 }
 
+@keyframes boot-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+/* Job-preference sliders: --fill (0-100%) paints the selected part of the track. */
+.pref-slider {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 12px;
+  background: transparent;
+  cursor: pointer;
+}
+.pref-slider::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--slider-blue) var(--fill), var(--slider-track) var(--fill));
+}
+.pref-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--slider-blue);
+}
+.pref-slider::-moz-range-track {
+  height: 5px;
+  border-radius: 2px;
+  background: var(--slider-track);
+}
+.pref-slider::-moz-range-progress {
+  height: 5px;
+  border-radius: 2px;
+  background: var(--slider-blue);
+}
+.pref-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: none;
+  border-radius: 50%;
+  background: var(--slider-blue);
+}
+
 /* Prototype-testing controls exist only in the desktop view. */
 .beacon-sim,
 .wizard-controls {
