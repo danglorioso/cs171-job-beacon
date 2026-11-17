@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import JobBeaconHeader, { useLiveClock } from "../components/JobBeaconHeader";
 import {
   BookmarkIcon,
@@ -148,13 +149,13 @@ export default function HomeScreen() {
             <p className="mt-[6px] text-[15px] leading-[18px]">
               Applied 3 days ago &bull; 5 questions ready
             </p>
-            <button
-              type="button"
-              className="mt-[20px] ml-[8px] flex h-[31px] w-[94px] items-center justify-center rounded-[4px] text-[15px] font-bold text-white"
+            <Link
+              href="/practice"
+              className="mt-[20px] ml-[8px] flex h-[31px] w-[94px] cursor-pointer items-center justify-center rounded-[4px] text-[15px] font-bold text-white"
               style={{ backgroundColor: ACTION_BLUE }}
             >
               Practice
-            </button>
+            </Link>
           </section>
         </div>
       </main>

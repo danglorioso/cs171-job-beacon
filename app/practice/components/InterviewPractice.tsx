@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import BackHeader from "../../components/BackHeader";
 import { CREAM } from "../../components/tokens";
 import { JOB_OPTIONS, QUESTION, QUESTION_COUNT, QUESTION_DETAIL } from "../data";
 import MegaphoneIcon from "./MegaphoneIcon";
@@ -16,10 +17,7 @@ function SetPicker({ onStart }: { onStart: () => void }) {
 
   return (
     <div className="flex h-full min-h-full flex-col text-black" style={{ backgroundColor: CREAM }}>
-      <header className="relative flex h-[63px] shrink-0 items-center justify-center bg-white">
-        <button type="button" className="absolute left-[36px] top-[20px] text-[17px] leading-none text-[#004cff]">&lt; Home</button>
-        <h1 className="text-[20px] font-bold leading-none">Interview Practice</h1>
-      </header>
+      <BackHeader title="Interview Practice" />
       <main className="relative flex-1 px-[25px] pt-[8px]">
         <p className="text-[12px] leading-[15px]">PRACTICING FOR:</p>
         <h2 className="mt-[3px] text-[21px] font-bold leading-[25px]">Mystic Motion Labs</h2>

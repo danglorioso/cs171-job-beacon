@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import BeaconIcon from "./BeaconIcon";
 import { BellIcon, GearIcon } from "./icons";
 
@@ -18,6 +19,8 @@ export function useLiveClock() {
 }
 
 export default function JobBeaconHeader({ time, onTimeClick }: { time: string; onTimeClick?: () => void }) {
+  const router = useRouter();
+
   return (
     <header className="relative flex h-[62px] shrink-0 items-center bg-white pl-[37px] pr-[35px]">
       <BeaconIcon size={34} />
@@ -28,8 +31,8 @@ export default function JobBeaconHeader({ time, onTimeClick }: { time: string; o
         <span className="absolute left-[51.4%] -translate-x-1/2 text-[24px] leading-none">{time}</span>
       )}
       <div className="ml-auto flex items-center gap-[30px]">
-        <button type="button" aria-label="Notifications" className="flex"><BellIcon /></button>
-        <button type="button" aria-label="Settings" className="flex"><GearIcon /></button>
+        <button type="button" aria-label="Notifications" onClick={() => router.push("/notifications")} className="flex cursor-pointer"><BellIcon /></button>
+        <button type="button" aria-label="Settings" className="flex cursor-pointer"><GearIcon /></button>
       </div>
     </header>
   );

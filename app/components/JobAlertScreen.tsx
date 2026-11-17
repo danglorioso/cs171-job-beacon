@@ -6,7 +6,14 @@ function stop(e: MouseEvent) {
   e.stopPropagation();
 }
 
-export default function JobAlertScreen({ onDismiss }: { onDismiss: () => void }) {
+export default function JobAlertScreen({ onDismiss, onSeeJob, onPractice }: { onDismiss: () => void; onSeeJob: () => void; onPractice: () => void }) {
+  function stopAndRun(action: () => void) {
+    return (event: MouseEvent) => {
+      event.stopPropagation();
+      action();
+    };
+  }
+
   return (
     <div className="flex h-full min-h-full flex-col text-black" onClick={onDismiss}>
       <CenteredBrandHeader />
@@ -32,8 +39,8 @@ export default function JobAlertScreen({ onDismiss }: { onDismiss: () => void })
 
           <button
             type="button"
-            onClick={stop}
-            className="absolute left-[268px] top-[96px] flex h-[47px] w-[137px] items-center justify-center rounded-[4px] text-[20.5px] font-bold text-white"
+            onClick={stopAndRun(onSeeJob)}
+            className="absolute left-[268px] top-[96px] flex h-[47px] w-[137px] cursor-pointer items-center justify-center rounded-[4px] text-[20.5px] font-bold text-white"
             style={{ backgroundColor: ACTION_BLUE }}
           >
             See Job
@@ -49,7 +56,7 @@ export default function JobAlertScreen({ onDismiss }: { onDismiss: () => void })
           </button>
         </section>
 
-        <StatusPills jobsLabel="3 NEW JOBS • CHECKED 4 MINS AGO" onPracticeClick={stop} />
+        <StatusPills jobsLabel="3 NEW JOBS • CHECKED 4 MINS AGO" onPracticeClick={stopAndRun(onPractice)} />
       </main>
     </div>
   );

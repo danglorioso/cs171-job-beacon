@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import JobAlertScreen from "./JobAlertScreen";
 import { clearPreferences } from "./preferences";
@@ -11,11 +11,21 @@ const ALERT_ALLOWED_ROUTES = ["/home"];
 
 export default function DeviceShell({ children }: { children: ReactNode }) {
   const [alertActive, setAlertActive] = useState(false);
+  const [alertDestination, setAlertDestination] = useState<"/job" | "/practice" | null>(null);
   const pathname = usePathname();
   const router = useRouter();
   const alertAllowed = ALERT_ALLOWED_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`)
   );
+
+  useLayoutEffect(() => {
+    if (alertDestination === pathname) {
+      queueMicrotask(() => {
+        setAlertActive(false);
+        setAlertDestination(null);
+      });
+    }
+  }, [alertDestination, pathname]);
 
   function dismissAlert() {
     setAlertActive(false);
@@ -27,6 +37,11 @@ export default function DeviceShell({ children }: { children: ReactNode }) {
     // A full reload (not router.push) is required: it clears all in-memory state and replays boot even when already on "/".
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");
+  }
+
+  function navigateFromAlert(href: "/job" | "/practice") {
+    setAlertDestination(href);
+    router.push(href);
   }
 
   return (
@@ -48,7 +63,7 @@ export default function DeviceShell({ children }: { children: ReactNode }) {
 
       <div className="device-frame">
         <div className="device-frame__screen">
-          {alertActive ? <JobAlertScreen onDismiss={dismissAlert} /> : children}
+          {alertActive ? <JobAlertScreen onDismiss={dismissAlert} onSeeJob={() => navigateFromAlert("/job")} onPractice={() => navigateFromAlert("/practice")} /> : children}
         </div>
       </div>
 
