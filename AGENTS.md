@@ -39,7 +39,7 @@ Job Beacon is an alarm-clock-like physical device with a beacon on top that ligh
   - a **Wizard-of-Oz "Trigger job alert" button** below the frame, which shows the job alert screen from any route;
   - a **simulated beacon** above the frame on every screen. When it's off, it's a dashed outline dome (418 × 103, matching the Figma references). While an alert is showing, it's a solid yellow glowing dome (486 × 115). The dashes are light gray (`#D9D9D9`) rather than the references' black, so they show against the dark desktop backdrop.
   These will move to a separate facilitator/admin side later. Don't put testing controls inside the phone screen.
-- Font: **Inter** (loaded with `next/font/google` in `app/layout.tsx`).
+- Font: **Inter** everywhere (loaded with `next/font/google` in `app/layout.tsx`). Some Figma frames (e.g. boot-up) were drawn in Roboto; the team decided to keep Inter and match the reference **text widths**. Letter heights will differ slightly on those frames.
 
 ## Implementing a Figma screen
 
@@ -72,7 +72,8 @@ Screenshot the real rendered app and compare it to the reference. Checking marku
 
 | Route | Screen | Notes |
 |---|---|---|
-| `/` | Welcome | "BEGIN" links to `/home`. A 3-page setup flow will be inserted between Welcome and Home later. |
+| `/` | Boot-up | Shown on every fresh load of `/`, which is also what launching the installed PWA opens. A progress bar fills over 5 s, then Welcome appears (`app/components/BootGate.tsx`). Loading `/home` directly skips it. |
+| `/` | Welcome | Shown after boot. "BEGIN" links to `/home`. A 3-page setup flow will be inserted between Welcome and Home later. |
 | `/home` | Home (awake) | Live clock. Tapping the time puts the screen to sleep immediately. Bell, gear, and Practice buttons are not wired yet. |
 | `/home` | Home (sleeping) | Shown after 60 s with no taps. Tapping anywhere wakes it; that first tap does not trigger the button under it. |
 | any | Job alert | Triggered by the Wizard-of-Oz button. Replaces the current screen and lights the simulated beacon. Never auto-sleeps. Dismissed by the X, or by tapping anywhere except See Job / Manage Alerts / Practice. Dismissing always lands on `/home`, awake. See Job, Manage Alerts, and Practice are not wired yet. |
@@ -94,6 +95,7 @@ Colors in `tokens.ts`:
 | Action blue (See Job, Practice, Manage Alerts) | `#4F5BF6` | sampled from reference PNG |
 | Logo stroke / fill | `#1F48F5` / `#D0DBFC` | sampled from reference PNG |
 | Beacon dome | `#FFFF54` | sampled from reference PNG |
+| Boot progress track / fill | `#E2E2E2` / `#999999` | sampled from reference PNG |
 | BEGIN button green | `#DCE8D3` | **estimate** (no saved reference file) |
 
 - The bell, gear, mic, and bookmark icons use Material icon shapes as stand-ins. The hourglass, arrows, and logo are hand-drawn SVGs. Swap in exported Figma SVGs when available.

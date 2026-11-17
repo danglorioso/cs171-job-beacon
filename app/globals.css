@@ -53,6 +53,15 @@ body {
   padding-right: env(safe-area-inset-right);
 }
 
+@keyframes boot-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
 /* Prototype-testing controls exist only in the desktop view. */
 .beacon-sim,
 .wizard-controls {
