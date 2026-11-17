@@ -3,7 +3,7 @@
 import { useState } from "react";
 import BackHeader from "../../components/BackHeader";
 import { CREAM } from "../../components/tokens";
-import { JOB_OPTIONS, QUESTION, QUESTION_COUNT, QUESTION_DETAIL } from "../data";
+import { JOB_OPTIONS, QUESTION_COUNT, TECHNICAL_QUESTIONS } from "../data";
 import MegaphoneIcon from "./MegaphoneIcon";
 
 type Screen = "picker" | "question" | "complete";
@@ -46,6 +46,8 @@ function PracticeCategory({ title, topics, count, selected = false }: { title: s
 }
 
 function QuestionScreen({ questionIndex, onExit, onPrevious, onNext }: { questionIndex: number; onExit: () => void; onPrevious: () => void; onNext: () => void }) {
+  const question = TECHNICAL_QUESTIONS[questionIndex];
+
   return (
     <div className="flex h-full min-h-full flex-col text-black" style={{ backgroundColor: CREAM }}>
       <header className="flex h-[50px] shrink-0 items-center bg-white px-[20px]">
@@ -54,8 +56,8 @@ function QuestionScreen({ questionIndex, onExit, onPrevious, onNext }: { questio
         <button type="button" onClick={onExit} className="ml-auto cursor-pointer text-[15px] text-[#004cff]">Exit</button>
       </header>
       <main className="relative flex-1 px-[20px] pt-[14px]">
-        <h1 className="max-w-[600px] text-[21px] font-bold leading-[24px]">{QUESTION}</h1>
-        <p className="mt-[11px] text-[12px] leading-[15px]">→ {QUESTION_DETAIL}</p>
+        <h1 className="max-w-[600px] text-[21px] font-bold leading-[24px]">{question.prompt}</h1>
+        <p className="mt-[11px] text-[12px] leading-[15px]">→ {question.detail}</p>
         <p className="mt-[33px] ml-[28px] flex items-center gap-[8px] text-[13px] leading-none"><MegaphoneIcon />Answer out loud.</p>
         <PrimaryButton onClick={onNext} className="absolute bottom-[49px] right-[17px] h-[28px]">✓ Mark as completed</PrimaryButton>
       </main>
