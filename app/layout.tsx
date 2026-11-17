@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import DeviceShell from "./components/DeviceShell";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -38,9 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full">
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <div className="device-frame">
-          <div className="device-frame__screen">{children}</div>
-        </div>
+        <DeviceShell>{children}</DeviceShell>
       </body>
     </html>
   );

@@ -53,6 +53,12 @@ body {
   padding-right: env(safe-area-inset-right);
 }
 
+/* Prototype-testing controls exist only in the desktop view. */
+.beacon-sim,
+.wizard-controls {
+  display: none;
+}
+
 /* Desktop / testing: pointer fine + hover capable -> fixed iPhone 17-class frame. */
 @media (hover: hover) and (pointer: fine) {
   html,
@@ -60,12 +66,41 @@ body {
     background: var(--backdrop);
   }
 
+  .device-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 0;
+  }
+
   .device-frame {
     width: calc(var(--device-width) + 2 * var(--device-bezel));
     height: calc(var(--device-height) + 2 * var(--device-bezel));
-    margin: 24px auto;
+    margin: 0;
     border-radius: var(--device-radius);
     border: var(--device-bezel) solid #000;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Space is always reserved so the frame doesn't jump when the beacon lights. */
+  .beacon-sim {
+    display: block;
+    width: 486px;
+    height: 115px;
+    background: #ffff54;
+    border: 1px solid #000;
+    border-bottom: none;
+    border-radius: 50% 50% 0 0 / 50% 50% 0 0;
+    visibility: hidden;
+  }
+
+  .beacon-sim[data-on="true"] {
+    visibility: visible;
+    box-shadow: 0 0 48px 14px rgba(255, 255, 84, 0.7);
+  }
+
+  .wizard-controls {
+    display: block;
+    margin-top: 20px;
   }
 }

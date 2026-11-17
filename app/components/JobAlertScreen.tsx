@@ -1,0 +1,56 @@
+import type { MouseEvent } from "react";
+import { CenteredBrandHeader, StatusPills } from "./StatusChrome";
+import { ACTION_BLUE, CREAM } from "./tokens";
+
+function stop(e: MouseEvent) {
+  e.stopPropagation();
+}
+
+export default function JobAlertScreen({ onDismiss }: { onDismiss: () => void }) {
+  return (
+    <div className="flex h-full min-h-full flex-col text-black" onClick={onDismiss}>
+      <CenteredBrandHeader />
+
+      <main className="relative flex-1 min-h-0" style={{ backgroundColor: CREAM }}>
+        <p className="absolute inset-x-0 top-[32px] text-center text-[16.5px] leading-[20px]">
+          Your new match for <strong className="font-bold">Software Engineer</strong>
+        </p>
+
+        <section className="absolute left-[103px] top-[70px] h-[168px] w-[648px] rounded-[15px] bg-white">
+          <button
+            type="button"
+            aria-label="Dismiss alert"
+            onClick={onDismiss}
+            className="absolute right-[5px] top-[2px] flex h-[32px] w-[32px] items-center justify-center text-[16px] font-bold leading-none text-[#666666]"
+          >
+            X
+          </button>
+
+          <h2 className="absolute inset-x-0 top-[37px] pl-[5px] whitespace-nowrap text-center text-[30.85px] font-bold leading-[40px]">
+            Software Engineer @ Mystic Motion Labs
+          </h2>
+
+          <button
+            type="button"
+            onClick={stop}
+            className="absolute left-[268px] top-[96px] flex h-[47px] w-[137px] items-center justify-center rounded-[4px] text-[20.5px] font-bold text-white"
+            style={{ backgroundColor: ACTION_BLUE }}
+          >
+            See Job
+          </button>
+
+          <button
+            type="button"
+            onClick={stop}
+            className="absolute right-[16px] top-[143px] text-[15.75px] leading-[18px]"
+            style={{ color: ACTION_BLUE }}
+          >
+            Manage Alerts
+          </button>
+        </section>
+
+        <StatusPills jobsLabel="3 NEW JOBS • CHECKED 4 MINS AGO" onPracticeClick={stop} />
+      </main>
+    </div>
+  );
+}
