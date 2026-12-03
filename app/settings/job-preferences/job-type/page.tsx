@@ -3,16 +3,18 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { roboto } from "../../../fonts";
-import { saveJobPrefs, useJobPrefs } from "../../store";
+import { EXAMPLE_JOB_TYPE, JOB_TYPES, usePreferences } from "../../../components/preferences";
 
 const CREAM = "#F3F3EF";
 const LINK_BLUE = "#0044FF";
 
 export default function JobPreferencesJobTypeScreen() {
   const router = useRouter();
-  const { jobType } = useJobPrefs();
+  const [prefs, updatePrefs] = usePreferences();
+  const jobType = prefs.jobType ?? EXAMPLE_JOB_TYPE;
   const choose = (value: string) => {
-    saveJobPrefs({ jobType: value });
+    // Typed text that names a known type is saved in its standard spelling.
+    updatePrefs({ jobType: JOB_TYPES.find((type) => type.toLowerCase() === value.toLowerCase()) ?? value });
     router.push("/settings/job-preferences");
   };
 

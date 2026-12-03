@@ -111,9 +111,8 @@ body {
   background: var(--slider-blue);
 }
 
-/* Prototype-testing controls exist only in the desktop view. */
+/* The simulated beacon and device casing exist only in the desktop view. */
 .beacon-sim,
-.wizard-controls,
 .device-foot {
   display: none;
 }
@@ -209,11 +208,5 @@ body {
     border-bottom: none;
     border-radius: 50% 50% 0 0 / 50% 50% 0 0;
     box-shadow: 0 0 48px 14px rgba(255, 255, 84, 0.7);
-  }
-
-  /* Below the feet, on the desk. */
-  .wizard-controls {
-    display: block;
-    margin-top: 86px;
   }
 }

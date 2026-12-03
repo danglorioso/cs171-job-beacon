@@ -19,7 +19,8 @@ export type DeviceReport = {
   kind: "touch" | "desktop";
   pathname: string;
   alertActive: boolean;
-  alertAllowed: boolean;
+  /** Job in the current or last alert (null before the first alert). */
+  jobId: string | null;
   /** Highest command seq this device has received (null until its first poll). */
   since: number | null;
 };

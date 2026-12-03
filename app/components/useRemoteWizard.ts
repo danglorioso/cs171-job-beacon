@@ -19,7 +19,7 @@ function getDeviceId() {
   }
 }
 
-type Status = Pick<DeviceReport, "pathname" | "alertActive" | "alertAllowed">;
+type Status = Pick<DeviceReport, "pathname" | "alertActive" | "jobId">;
 
 /**
  * Checks in with the Wizard-of-Oz backend every second while the app is visible:

@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { saveJobPrefs } from "../../store";
+import { usePreferences } from "../../../components/preferences";
 
 const CREAM = "#F3F3EF";
 const LINK_BLUE = "#0044FF";
 
 export default function JobPreferencesLocationScreen() {
   const router = useRouter();
+  const [, updatePrefs] = usePreferences();
 
   return (
     <div className="relative h-full min-h-full overflow-hidden text-black" style={{ backgroundColor: CREAM }}>
@@ -28,14 +29,14 @@ export default function JobPreferencesLocationScreen() {
         onKeyDown={(e) => {
           if (e.key !== "Enter") return;
           const location = e.currentTarget.value.trim();
-          if (location) saveJobPrefs({ location });
+          if (location) updatePrefs({ location });
           router.push("/settings/job-preferences");
         }}
       />
       <p className="absolute left-[457.5px] top-[172px] whitespace-nowrap text-[19.25px] font-light leading-none">Did you mean:</p>
       <Link
         href="/settings/job-preferences"
-        onClick={() => saveJobPrefs({ location: "Medford, MA" })}
+        onClick={() => updatePrefs({ location: "Medford, MA" })}
         className="absolute left-[591px] top-[172px] whitespace-nowrap text-[19.25px] font-light leading-none">Medford, MA?</Link>
       <div className="absolute left-[593px] top-[193px] h-[1px] w-[123.5px] bg-black" />
     </div>

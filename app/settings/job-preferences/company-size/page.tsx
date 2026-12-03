@@ -5,17 +5,18 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Slider from "../../../components/Slider";
 import { roboto } from "../../../fonts";
-import { companySizeLabel, saveJobPrefs, useJobPrefs } from "../../store";
+import { COMPANY_SIZE_INITIAL, companySizeToPosition, formatCompanySize, positionToCompanySize, usePreferences } from "../../../components/preferences";
 
 const CREAM = "#F3F3EF";
 const LINK_BLUE = "#0044FF";
 
 export default function JobPreferencesCompanySizeScreen() {
   const router = useRouter();
-  const saved = useJobPrefs();
+  const [saved, updatePrefs] = usePreferences();
   // The slider moves a draft; tapping the value button saves it.
   const [draft, setDraft] = useState<number | null>(null);
-  const value = draft ?? saved.companySize;
+  const value = draft ?? companySizeToPosition(saved.companySizeMin ?? COMPANY_SIZE_INITIAL);
+  const size = positionToCompanySize(value);
 
   return (
     <div className="relative h-full min-h-full overflow-hidden text-black" style={{ backgroundColor: CREAM }}>
@@ -33,17 +34,17 @@ export default function JobPreferencesCompanySizeScreen() {
         value={value}
         onChange={setDraft}
         label="Company size"
-        valueText={companySizeLabel(value)}
+        valueText={formatCompanySize(size)}
       />
       <button
         type="button"
         onClick={() => {
-          saveJobPrefs({ companySize: value });
+          updatePrefs({ companySizeMin: size });
           router.push("/settings/job-preferences");
         }}
         className="absolute left-[329px] top-[259.5px] h-[39.5px] w-[199px] rounded-[6px] bg-[#4C5BFF]"
       >
-        <span className={`${roboto.className} absolute left-[99.5px] top-[12px] -translate-x-1/2 whitespace-nowrap text-[16px] font-bold leading-none text-white`}>{companySizeLabel(value)}</span>
+        <span className={`${roboto.className} absolute left-[99.5px] top-[12px] -translate-x-1/2 whitespace-nowrap text-[16px] font-bold leading-none text-white`}>{formatCompanySize(size)}</span>
       </button>
     </div>
   );

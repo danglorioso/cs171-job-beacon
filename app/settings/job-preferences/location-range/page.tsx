@@ -5,17 +5,18 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Slider from "../../../components/Slider";
 import { roboto } from "../../../fonts";
-import { locationRangeLabel, saveJobPrefs, useJobPrefs } from "../../store";
+import { LOCATION_RANGE, formatMiles, positionToRange, rangeToPosition, usePreferences } from "../../../components/preferences";
 
 const CREAM = "#F3F3EF";
 const LINK_BLUE = "#0044FF";
 
 export default function JobPreferencesLocationRangeScreen() {
   const router = useRouter();
-  const saved = useJobPrefs();
+  const [saved, updatePrefs] = usePreferences();
   // The slider moves a draft; tapping the value button saves it.
   const [draft, setDraft] = useState<number | null>(null);
-  const value = draft ?? saved.locationRange;
+  const value = draft ?? rangeToPosition(saved.locationRangeMiles ?? LOCATION_RANGE.initial, LOCATION_RANGE);
+  const miles = positionToRange(value, LOCATION_RANGE);
 
   return (
     <div className="relative h-full min-h-full overflow-hidden text-black" style={{ backgroundColor: CREAM }}>
@@ -33,17 +34,17 @@ export default function JobPreferencesLocationRangeScreen() {
         value={value}
         onChange={setDraft}
         label="Location range"
-        valueText={locationRangeLabel(value)}
+        valueText={formatMiles(miles)}
       />
       <button
         type="button"
         onClick={() => {
-          saveJobPrefs({ locationRange: value });
+          updatePrefs({ locationRangeMiles: miles });
           router.push("/settings/job-preferences");
         }}
         className="absolute left-[329px] top-[259.5px] h-[39.5px] w-[199px] rounded-[6px] bg-[#4C5BFF]"
       >
-        <span className={`${roboto.className} absolute left-[99.25px] top-[12px] -translate-x-1/2 whitespace-nowrap text-[16.25px] font-bold leading-none text-white`}>{locationRangeLabel(value)}</span>
+        <span className={`${roboto.className} absolute left-[99.25px] top-[12px] -translate-x-1/2 whitespace-nowrap text-[16.25px] font-bold leading-none text-white`}>{formatMiles(miles)}</span>
       </button>
     </div>
   );

@@ -3,18 +3,34 @@
 import Link from "next/link";
 import { roboto } from "../../fonts";
 import {
-  benefitsLabel,
-  companySizeLabel,
-  locationRangeLabel,
-  salaryLabel,
-  useJobPrefs,
-} from "../store";
+  COMPANY_SIZE_INITIAL,
+  EXAMPLE_JOB_TYPE,
+  EXAMPLE_LOCATION,
+  LOCATION_RANGE,
+  SALARY_RANGE,
+  effectiveBenefits,
+  formatBenefits,
+  formatCompanySize,
+  formatMiles,
+  formatSalary,
+  usePreferences,
+} from "../../components/preferences";
 
 const CREAM = "#F3F3EF";
 const LINK_BLUE = "#0044FF";
 
 export default function JobPreferencesScreen() {
-  const prefs = useJobPrefs();
+  // The same saved preferences as setup and home. Unset fields show the Figma examples.
+  const [saved] = usePreferences();
+  const benefits = effectiveBenefits(saved);
+  const prefs = {
+    location: saved.location ?? EXAMPLE_LOCATION,
+    jobType: saved.jobType ?? EXAMPLE_JOB_TYPE,
+    salary: formatSalary(saved.salaryMinPerHour ?? SALARY_RANGE.initial),
+    locationRange: formatMiles(saved.locationRangeMiles ?? LOCATION_RANGE.initial),
+    companySize: formatCompanySize(saved.companySizeMin ?? COMPANY_SIZE_INITIAL),
+    benefits: benefits.length ? formatBenefits(benefits) : "None",
+  };
 
   return (
     <div className="relative h-full min-h-full overflow-hidden text-black" style={{ backgroundColor: CREAM }}>
@@ -45,28 +61,28 @@ export default function JobPreferencesScreen() {
         href="/settings/job-preferences/salary-range"
         className="absolute left-[611px] top-[191px] h-[39px] w-[168.5px] rounded-[6px] border border-black bg-white"
       >
-        <span className={`${roboto.className} absolute left-[77.75px] top-[11px] max-w-[154px] -translate-x-1/2 truncate pb-[4px] text-[16.25px] leading-none`}>{salaryLabel(prefs.salary)}</span>
+        <span className={`${roboto.className} absolute left-[77.75px] top-[11px] max-w-[154px] -translate-x-1/2 truncate pb-[4px] text-[16.25px] leading-none`}>{prefs.salary}</span>
       </Link>
       <p className="absolute left-[79px] top-[241.5px] whitespace-nowrap text-[19.5px] font-light leading-none">Location Range</p>
       <Link
         href="/settings/job-preferences/location-range"
         className="absolute left-[62.5px] top-[266.5px] h-[39.5px] w-[178.5px] rounded-[6px] border border-black bg-white"
       >
-        <span className={`${roboto.className} absolute left-[87.75px] top-[10px] max-w-[164px] -translate-x-1/2 truncate pb-[4px] text-[16.25px] leading-none`}>{locationRangeLabel(prefs.locationRange)}</span>
+        <span className={`${roboto.className} absolute left-[87.75px] top-[10px] max-w-[164px] -translate-x-1/2 truncate pb-[4px] text-[16.25px] leading-none`}>{prefs.locationRange}</span>
       </Link>
       <p className="absolute left-[360px] top-[241.5px] whitespace-nowrap text-[19px] font-light leading-none">Company Size</p>
       <Link
         href="/settings/job-preferences/company-size"
         className="absolute left-[342px] top-[266.5px] h-[39.5px] w-[168px] rounded-[6px] border border-black bg-white"
       >
-        <span className={`${roboto.className} absolute left-[83.25px] top-[10px] max-w-[154px] -translate-x-1/2 truncate pb-[4px] text-[16.25px] leading-none`}>{companySizeLabel(prefs.companySize)}</span>
+        <span className={`${roboto.className} absolute left-[83.25px] top-[10px] max-w-[154px] -translate-x-1/2 truncate pb-[4px] text-[16.25px] leading-none`}>{prefs.companySize}</span>
       </Link>
       <p className="absolute left-[654.5px] top-[241px] whitespace-nowrap text-[19.5px] font-light leading-none">Benefits</p>
       <Link
         href="/settings/job-preferences/benefits"
         className="absolute left-[611px] top-[266.5px] h-[39.5px] w-[168.5px] rounded-[6px] border border-black bg-white"
       >
-        <span className={`${roboto.className} absolute left-[83.5px] top-[11px] max-w-[154px] -translate-x-1/2 truncate pb-[4px] text-[16px] leading-none`}>{benefitsLabel(prefs.benefits)}</span>
+        <span className={`${roboto.className} absolute left-[83.5px] top-[11px] max-w-[154px] -translate-x-1/2 truncate pb-[4px] text-[16px] leading-none`}>{prefs.benefits}</span>
       </Link>
       <Link
         href="/settings"

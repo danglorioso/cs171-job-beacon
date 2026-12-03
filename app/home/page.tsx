@@ -9,37 +9,17 @@ import {
   LongArrowIcon,
   MicIcon,
 } from "../components/icons";
-import { formatSalary, isComplete, usePreferences, type Preferences } from "../components/preferences";
+import { useAppliedJob } from "../components/jobs";
+import { mustHaves, usePreferences } from "../components/preferences";
 import { CenteredBrandHeader, StatusPills } from "../components/StatusChrome";
 import { ACTION_BLUE, CREAM, GOLD, PILL_GRAY } from "../components/tokens";
 
 const SLEEP_AFTER_MS = 60_000;
 
-const sentenceCase = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
-
-// Home-screen wording follows the home Figma; any field not saved yet shows that design's example.
-// Benefits are optional, so once setup is complete an empty selection means "no benefits pill", not "unset".
-function mustHaves(p: Preferences): string[] {
-  const range = p.locationRangeMiles === null ? "≤ 30 mins" : `≤ ${p.locationRangeMiles} miles`;
-  const benefits =
-    p.benefits.length > 0
-      ? p.benefits.map(sentenceCase).join(", ")
-      : isComplete(p)
-        ? null
-        : "Health insurance";
-  const pills = [
-    p.jobType ?? "Full-time",
-    `${range} from ${p.location ?? "Medford, MA"}`,
-    p.companySizeMin === null ? "100+ employees" : `${p.companySizeMin.toLocaleString("en-US")}+ employees`,
-  ];
-  if (p.salaryMinPerHour !== null) pills.splice(2, 0, formatSalary(p.salaryMinPerHour));
-  if (benefits) pills.push(benefits);
-  return pills;
-}
-
 export default function HomeScreen() {
   const time = useLiveClock();
   const [prefs] = usePreferences();
+  const appliedJob = useAppliedJob();
   const [asleep, setAsleep] = useState(false);
   const [lastActivity, setLastActivity] = useState(0);
 
@@ -107,7 +87,7 @@ export default function HomeScreen() {
           <div className="mt-auto">
             <p className="text-[15px] leading-[18px]">YOUR MUST-HAVES</p>
             <div className="mt-[12px] flex flex-wrap gap-[7px]">
-              {mustHaves(prefs).map((tag) => (
+              {mustHaves(prefs).map(({ label: tag }) => (
                 <span
                   key={tag}
                   className="h-[29px] max-w-full truncate rounded-[5px] px-[7px] text-[15px] leading-[29px]"
@@ -145,7 +125,7 @@ export default function HomeScreen() {
               INTERVIEW PRACTICE
             </div>
             <p className="mt-[12px] text-[20px] font-bold leading-[24px]">
-              Mystic Motion Labs
+              {appliedJob.company}
             </p>
             <p className="mt-[6px] text-[15px] leading-[18px]">
               Applied 3 days ago &bull; 5 questions ready

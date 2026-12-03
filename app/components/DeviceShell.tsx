@@ -5,12 +5,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { clearSettings } from "../settings/store";
 import { playChime, unlockChime } from "./chime";
 import JobAlertScreen from "./JobAlertScreen";
+import { clearJobs, startJobAlert, useAlertJob } from "./jobs";
 import { clearPreferences } from "./preferences";
 import { useRemoteWizard } from "./useRemoteWizard";
 import { LINKEDIN_LINKED_EVENT, type WizardCommandType } from "./wizard";
 
-// Alerts can't arrive before boot-up and setup are finished: only home, notifications, settings, and interview prep.
-const ALERT_ALLOWED_ROUTES = ["/home"];
 // The facilitator's Wizard-of-Oz control page renders full-page, outside the device.
 const CONTROL_ROUTE = "/control";
 // Taps/clicks that let the browser start audio (pointerdown doesn't count for touch).
@@ -18,13 +17,14 @@ const AUDIO_UNLOCK_EVENTS = ["pointerup", "touchend", "click", "keydown"] as con
 
 const matchesRoute = (pathname: string, route: string) => pathname === route || pathname.startsWith(`${route}/`);
 
+// Testing controls live on the facilitator's /control page; nothing here is visible to the participant except the device.
 export default function DeviceShell({ children }: { children: ReactNode }) {
   const [alertActive, setAlertActive] = useState(false);
   const [alertDestination, setAlertDestination] = useState<"/job" | "/practice" | "/settings/alarm" | null>(null);
   const pathname = usePathname();
   const router = useRouter();
+  const alertJob = useAlertJob();
   const isControlPage = matchesRoute(pathname, CONTROL_ROUTE);
-  const alertAllowed = ALERT_ALLOWED_ROUTES.some((route) => matchesRoute(pathname, route));
 
   useLayoutEffect(() => {
     if (alertDestination === pathname) {
@@ -43,7 +43,9 @@ export default function DeviceShell({ children }: { children: ReactNode }) {
     };
   }, [isControlPage]);
 
+  // Each alert shows the next mock job (app/components/jobs.ts).
   function showAlert() {
+    startJobAlert();
     setAlertActive(true);
     playChime();
   }
@@ -56,13 +58,10 @@ export default function DeviceShell({ children }: { children: ReactNode }) {
   function resetSimulation() {
     clearPreferences();
     clearSettings();
+    clearJobs();
     // A full reload (not router.push) is required: it clears all in-memory state and replays boot even when already on "/".
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/");
-  }
-
-  function linkLinkedIn() {
-    window.dispatchEvent(new Event(LINKEDIN_LINKED_EVENT));
   }
 
   function navigateFromAlert(href: "/job" | "/practice" | "/settings/alarm") {
@@ -70,16 +69,16 @@ export default function DeviceShell({ children }: { children: ReactNode }) {
     router.push(href);
   }
 
-  // Commands from the facilitator's /control page. Each is ignored where its desktop button would be disabled.
+  // Commands from the facilitator's /control page. Alerts can arrive on any screen, but not on top of another alert.
   function runRemoteCommand(type: WizardCommandType) {
-    if (type === "job-alert" && alertAllowed && !alertActive) showAlert();
-    if (type === "linkedin-linked" && pathname === "/setup/linkedin") linkLinkedIn();
+    if (type === "job-alert" && !alertActive) showAlert();
+    if (type === "linkedin-linked" && pathname === "/setup/linkedin") window.dispatchEvent(new Event(LINKEDIN_LINKED_EVENT));
     if (type === "reset") resetSimulation();
   }
 
   useRemoteWizard({
     enabled: !isControlPage,
-    status: { pathname, alertActive, alertAllowed },
+    status: { pathname, alertActive, jobId: alertJob.n > 0 ? alertJob.job.id : null },
     onCommand: runRemoteCommand,
   });
 
@@ -105,41 +104,11 @@ export default function DeviceShell({ children }: { children: ReactNode }) {
       <div className="device-casing">
         <div className="device-frame">
           <div className="device-frame__screen">
-            {alertActive ? <JobAlertScreen onDismiss={dismissAlert} onSeeJob={() => navigateFromAlert("/job")} onPractice={() => navigateFromAlert("/practice")} onManageAlerts={() => navigateFromAlert("/settings/alarm")} /> : children}
+            {alertActive ? <JobAlertScreen job={alertJob.job} onDismiss={dismissAlert} onSeeJob={() => navigateFromAlert("/job")} onPractice={() => navigateFromAlert("/practice")} onManageAlerts={() => navigateFromAlert("/settings/alarm")} /> : children}
           </div>
         </div>
         <div className="device-foot device-foot--left" aria-hidden="true" />
         <div className="device-foot device-foot--right" aria-hidden="true" />
-      </div>
-
-      <div className="wizard-controls">
-        <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={showAlert}
-            disabled={alertActive || !alertAllowed}
-            title={alertAllowed ? undefined : "Available after boot-up and setup"}
-            className="rounded-md border border-neutral-500 bg-neutral-800 px-4 py-2 text-sm font-medium text-white enabled:hover:bg-neutral-700 disabled:opacity-40"
-          >
-            {alertActive ? "Job alert showing" : "Trigger job alert (Wizard of Oz)"}
-          </button>
-          <button
-            type="button"
-            onClick={linkLinkedIn}
-            disabled={pathname !== "/setup/linkedin"}
-            title={pathname === "/setup/linkedin" ? undefined : "Available on setup step 2"}
-            className="rounded-md border border-neutral-500 bg-neutral-800 px-4 py-2 text-sm font-medium text-white enabled:hover:bg-neutral-700 disabled:opacity-40"
-          >
-            Simulate LinkedIn linked
-          </button>
-          <button
-            type="button"
-            onClick={resetSimulation}
-            className="rounded-md border border-neutral-500 bg-neutral-800 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700"
-          >
-            Reset simulation
-          </button>
-        </div>
       </div>
     </div>
   );

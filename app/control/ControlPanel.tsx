@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { findJob } from "../components/jobs";
 import {
   COMMAND_MAX_AGE_MS,
   WIZARD_POLL_MS,
@@ -32,13 +33,9 @@ const ACTIONS: Action[] = [
   },
   {
     label: "Send job match alert",
-    when: "Task 2, about 10 seconds after the task card is put down. Lights the beacon and plays the chime.",
+    when: "Task 2, about 10 seconds after the task card is put down. Shows the next mock job, lights the beacon, and plays the chime.",
     command: "job-alert",
-    blockedBy: (devices) => {
-      if (devices.some((d) => d.alertAllowed && !d.alertActive)) return null;
-      if (devices.some((d) => d.alertActive)) return "A job alert is already showing.";
-      return "Device must be on the home screen (alerts can't arrive during boot-up or setup).";
-    },
+    blockedBy: (devices) => (devices.some((d) => !d.alertActive) ? null : "A job alert is already showing."),
   },
   {
     label: "Application complete",
@@ -48,7 +45,7 @@ const ACTIONS: Action[] = [
   },
   {
     label: "Reset",
-    when: "Between participants. Replays boot-up and clears saved preferences and settings.",
+    when: "Between participants. Replays boot-up and clears all saved data (preferences, settings, applied job).",
     command: "reset",
     blockedBy: () => null,
   },
@@ -84,6 +81,24 @@ function deliveryLabel(command: WizardCommand, status: Status) {
   if (status.devices.some((d) => d.since !== null && d.since >= command.seq)) return "Delivered";
   if (status.devices.length === 0) return "Device offline";
   return status.now - command.at > COMMAND_MAX_AGE_MS ? "Not delivered (expired)" : "Waiting for device…";
+}
+
+/** The job in the device's last alert, and whether it fits the scenario card (for scoring Task 2). */
+function LastAlertJob({ jobId }: { jobId: string | null }) {
+  const job = findJob(jobId);
+  return (
+    <span className="basis-full text-neutral-300">
+      Last alert:{" "}
+      {job ? (
+        <>
+          <strong>{job.role} @ {job.company}</strong> ·{" "}
+          {job.breaks ? <span className="text-amber-300">breaks scenario: {job.breaks}</span> : <span className="text-emerald-300">fits the scenario</span>}
+        </>
+      ) : (
+        "none yet"
+      )}
+    </span>
+  );
 }
 
 export default function ControlPanel() {
@@ -180,6 +195,7 @@ export default function ControlPanel() {
                   <span className="ml-auto text-neutral-400">
                     seen {Math.max(0, Math.round((status.now - device.at) / 1000))}s ago
                   </span>
+                  <LastAlertJob jobId={device.jobId} />
                 </li>
               ))}
             </ul>

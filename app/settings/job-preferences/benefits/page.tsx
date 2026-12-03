@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { roboto } from "../../../fonts";
-import { saveJobPrefs, useJobPrefs } from "../../store";
+import { effectiveBenefits, usePreferences, type Benefit } from "../../../components/preferences";
 
 const ON_GREEN = "#AEE6B4";
 
@@ -13,11 +13,11 @@ const LINK_BLUE = "#0044FF";
 
 export default function JobPreferencesBenefitsScreen() {
   const router = useRouter();
-  const saved = useJobPrefs();
+  const [prefs, updatePrefs] = usePreferences();
   // Green = turned on. Toggles stay in this draft until Save.
-  const [draft, setDraft] = useState<string[] | null>(null);
-  const selected = draft ?? saved.benefits;
-  const toggle = (benefit: string) =>
+  const [draft, setDraft] = useState<Benefit[] | null>(null);
+  const selected = draft ?? effectiveBenefits(prefs);
+  const toggle = (benefit: Benefit) =>
     setDraft(selected.includes(benefit) ? selected.filter((b) => b !== benefit) : [...selected, benefit]);
 
   return (
@@ -61,7 +61,7 @@ export default function JobPreferencesBenefitsScreen() {
       <button
         type="button"
         onClick={() => {
-          saveJobPrefs({ benefits: selected });
+          updatePrefs({ benefits: selected });
           router.push("/settings/job-preferences");
         }}
         className="absolute left-[334px] top-[322px] h-[39.5px] w-[199px] rounded-[8px] bg-[#4C5BFF]"

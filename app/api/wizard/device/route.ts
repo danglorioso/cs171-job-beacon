@@ -11,7 +11,7 @@ function parseReport(body: unknown): DeviceReport | null {
     (b.kind === "touch" || b.kind === "desktop") &&
     typeof b.pathname === "string" && b.pathname.startsWith("/") && b.pathname.length <= 200 &&
     typeof b.alertActive === "boolean" &&
-    typeof b.alertAllowed === "boolean" &&
+    (b.jobId === null || (typeof b.jobId === "string" && /^[a-z0-9-]{1,40}$/.test(b.jobId))) &&
     (b.since === null || (Number.isSafeInteger(b.since) && (b.since as number) >= 0));
   if (!valid) return null;
   return {
@@ -19,7 +19,7 @@ function parseReport(body: unknown): DeviceReport | null {
     kind: b.kind as DeviceReport["kind"],
     pathname: b.pathname as string,
     alertActive: b.alertActive as boolean,
-    alertAllowed: b.alertAllowed as boolean,
+    jobId: b.jobId as string | null,
     since: b.since as number | null,
   };
 }

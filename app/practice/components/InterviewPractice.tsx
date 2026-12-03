@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import BackHeader from "../../components/BackHeader";
+import { useAppliedJob } from "../../components/jobs";
 import { CREAM } from "../../components/tokens";
 import { JOB_OPTIONS, QUESTION_COUNT, TECHNICAL_QUESTIONS } from "../data";
 import MegaphoneIcon from "./MegaphoneIcon";
@@ -13,6 +14,8 @@ function PrimaryButton({ children, onClick, className = "" }: { children: React.
 }
 
 function SetPicker({ onStart }: { onStart: () => void }) {
+  const appliedJob = useAppliedJob();
+  const jobOptions = [appliedJob.company, ...JOB_OPTIONS.filter((option) => option !== appliedJob.company)];
   const [job, setJob] = useState("");
 
   return (
@@ -20,16 +23,16 @@ function SetPicker({ onStart }: { onStart: () => void }) {
       <BackHeader title="Interview Practice" />
       <main className="relative flex-1 px-[25px] pt-[8px]">
         <p className="text-[12px] leading-[15px]">PRACTICING FOR:</p>
-        <h2 className="mt-[3px] text-[21px] font-bold leading-[25px]">Mystic Motion Labs</h2>
+        <h2 className="mt-[3px] text-[21px] font-bold leading-[25px]">{appliedJob.company}</h2>
         <select aria-label="Change job" value={job} onChange={(event) => setJob(event.target.value)} className="absolute right-[26px] top-[16px] h-[31px] w-[150px] cursor-pointer appearance-none rounded-[7px] border border-black bg-white px-[10px] text-[14px] leading-none">
           <option value="" disabled>Change job</option>
-          {JOB_OPTIONS.map((option) => <option key={option}>{option}</option>)}
+          {jobOptions.map((option) => <option key={option}>{option}</option>)}
         </select>
         <span aria-hidden="true" className="pointer-events-none absolute right-[37px] top-[23px] text-[15px]">⌄</span>
         <div className="mt-[27px] grid grid-cols-3 gap-[14px]">
           <PracticeCategory title="Technical" topics={["C++", "Python", "Robotics programming"]} count="4 questions" selected />
           <PracticeCategory title="Behavioral" topics={["Teamwork", "People project", "Ownership", "Recovery from failure"]} count="5 questions" />
-          <PracticeCategory title="About Mystic Motion" topics={["Why this company", "City values", "Their products"]} count="3 questions" />
+          <PracticeCategory title={`About ${appliedJob.shortName}`} topics={["Why this company", "City values", "Their products"]} count="3 questions" />
         </div>
         <PrimaryButton onClick={onStart} className="absolute bottom-[25px] right-[28px] h-[31px]">START</PrimaryButton>
       </main>
@@ -70,11 +73,12 @@ function QuestionScreen({ questionIndex, onExit, onPrevious, onNext }: { questio
 }
 
 function CompleteScreen({ onDone, onRestart, onRevisit }: { onDone: () => void; onRestart: () => void; onRevisit: (index: number) => void }) {
+  const appliedJob = useAppliedJob();
   return (
     <div className="flex h-full min-h-full flex-col text-black" style={{ backgroundColor: CREAM }}>
       <main className="relative flex-1 pl-[56px] pr-[76px] pt-[37px]">
         <div className="flex items-center gap-[11px]"><span className="flex size-[73px] items-center justify-center rounded-full bg-[#6bd57d] text-[47px] text-white">✓</span><h1 className="text-[30px] font-bold leading-none">Practice set complete!</h1></div>
-        <p className="absolute left-[141px] top-[88px] text-[20px] leading-[24px]">Mystic Motion Lab • Technical • 4 of 4 answered</p>
+        <p className="absolute left-[141px] top-[88px] text-[20px] leading-[24px]">{appliedJob.company} • Technical • 4 of 4 answered</p>
         <div className="absolute left-[51px] right-[76px] top-[126px] overflow-hidden rounded-[10px] border border-black/60 bg-white">{Array.from({ length: QUESTION_COUNT }, (_, index) => <div key={index} className="flex h-[41px] items-center border-b border-black/60 px-[18px] last:border-0"><span className="text-[22px] leading-none">Question {index + 1}</span><button type="button" onClick={() => onRevisit(index)} className="ml-auto cursor-pointer rounded-[5px] bg-[#ffb391] px-[8px] py-[4px] text-[13px] leading-none">Revisit</button></div>)}</div>
       </main>
       <footer className="flex h-[77px] shrink-0 items-center justify-between bg-white pl-[61px] pr-[36px]"><button type="button" onClick={onDone} className="h-[35px] cursor-pointer rounded-[5px] border border-black bg-[#d9d9d9] px-[13px] text-[20px] font-bold leading-none">Done</button><PrimaryButton onClick={onRestart} className="h-[38px] px-[15px] text-[20px]">Practice these again</PrimaryButton></footer>

@@ -1,8 +1,9 @@
 import type { MouseEvent } from "react";
+import type { Job } from "./jobs";
 import { CenteredBrandHeader, StatusPills } from "./StatusChrome";
 import { ACTION_BLUE, CREAM } from "./tokens";
 
-export default function JobAlertScreen({ onDismiss, onSeeJob, onPractice, onManageAlerts }: { onDismiss: () => void; onSeeJob: () => void; onPractice: () => void; onManageAlerts: () => void }) {
+export default function JobAlertScreen({ job, onDismiss, onSeeJob, onPractice, onManageAlerts }: { job: Job; onDismiss: () => void; onSeeJob: () => void; onPractice: () => void; onManageAlerts: () => void }) {
 
   function stopAndRun(action: () => void) {
     return (event: MouseEvent) => {
@@ -17,7 +18,7 @@ export default function JobAlertScreen({ onDismiss, onSeeJob, onPractice, onMana
 
       <main className="relative flex-1 min-h-0" style={{ backgroundColor: CREAM }}>
         <p className="absolute inset-x-0 top-[32px] text-center text-[16.5px] leading-[20px]">
-          Your new match for <strong className="font-bold">Software Engineer</strong>
+          Your new match for <strong className="font-bold">{job.role}</strong>
         </p>
 
         <section className="absolute left-[103px] top-[70px] h-[168px] w-[648px] rounded-[15px] bg-white">
@@ -31,7 +32,7 @@ export default function JobAlertScreen({ onDismiss, onSeeJob, onPractice, onMana
           </button>
 
           <h2 className="absolute inset-x-0 top-[37px] pl-[5px] whitespace-nowrap text-center text-[30.85px] font-bold leading-[40px]">
-            Software Engineer @ Mystic Motion Labs
+            {job.role} @ {job.company}
           </h2>
 
           <button
