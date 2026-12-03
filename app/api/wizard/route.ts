@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { isWizardCommand } from "../../components/wizard";
+import { linkedInCredentials } from "../linkedin/oauth";
 import { getRedis, notConfigured, pushCommand, readStatus } from "./store";
 
 // Facilitator control page (/control): GET polls device status, POST sends a command.
@@ -8,7 +9,7 @@ export async function GET() {
   await connection();
   const redis = getRedis();
   if (!redis) return notConfigured();
-  return Response.json(await readStatus(redis));
+  return Response.json({ ...(await readStatus(redis)), linkedInSignIn: linkedInCredentials() !== null });
 }
 
 export async function POST(request: Request) {

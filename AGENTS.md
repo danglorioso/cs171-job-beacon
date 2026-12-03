@@ -38,7 +38,7 @@ Job Beacon is an alarm-clock-like physical device with a beacon on top that ligh
 - A **simulated beacon** sits above the casing on every screen (desktop view only). When it's off, it's a black dashed outline dome (418 × 103, matching the Figma references). While an alert is showing, it's a solid yellow glowing dome (486 × 115).
 - **No testing controls are shown anywhere the participant can see** (team decision, 2026-12-03). The facilitator drives the prototype from **`/control`** on their own laptop, and the participant uses the app on the test iPhone or a desktop browser. See "Wizard-of-Oz backend" below. Don't add testing buttons to the device view or inside the phone screen.
   - **Send job match alert**: works on any screen, including boot-up and setup (team decision), but not on top of an alert that's already showing.
-  - **LinkedIn paired**: fires the `LINKEDIN_LINKED_EVENT` window event (`app/components/wizard.ts`), which `/setup/linkedin` listens for; ignored on other screens.
+  - **LinkedIn paired**: fires the `LINKEDIN_LINKED_EVENT` window event (`app/components/wizard.ts`), which `/setup/linkedin` listens for; ignored on other screens. The real LinkedIn sign-in sends this same command automatically (see "LinkedIn sign-in" below).
   - **Reset**: `resetSimulation()` in `DeviceShell.tsx` clears all persisted prototype state (`clearPreferences()`, `clearSettings()`, `clearJobs()`), then does a full page reload of `/`, which clears all in-memory state and replays the boot-up screen, like power-cycling the device. If you persist any new prototype state, clear it here too.
 - Font: **Inter** everywhere (loaded with `next/font/google` in `app/layout.tsx`). Some Figma frames (e.g. boot-up) were drawn in Roboto; the team decided to keep Inter and match the reference **text widths**. Letter heights will differ slightly on those frames.
 
@@ -76,7 +76,7 @@ Screenshot the real rendered app and compare it to the reference. Checking marku
 | `/` | Boot-up | Shown on every fresh load of `/`, which is also what launching the installed PWA opens. A progress bar fills over 5 s, then Welcome appears (`app/components/BootGate.tsx`). Loading `/home` directly skips it. |
 | `/` | Welcome | Shown after boot. "BEGIN" links to `/setup/wifi`. |
 | `/setup/wifi` | Setup step 1: Wi-Fi | Lists Tufts_Secure, Tufts_Wireless, and Other. Choosing one shows Connecting... for 2 s. **Prototype rule:** only Tufts_Secure connects (no password), and the other two always end on Connection Failed. Cancel and Go Back return to the list. Connected! shows for 2 s, then goes to `/setup/linkedin`. The design's username+password, password-only, and WLAN-redirect screens aren't built because no network leads to them. If they're added, use the iPhone's native keyboard (team decision), not the keyboard drawn in the design. |
-| `/setup/linkedin` | Setup step 2: LinkedIn | Simulated, since the app can't actually connect to LinkedIn. Shows a QR code and the hard-coded code "VK3-7CA". The QR is real and scannable; it opens https://www.linkedin.com (`app/components/LinkedInQr.tsx`, generated once with the `qrcode` npm CLI). The facilitator's **LinkedIn paired** command (`/control`) shows "Connected! One last step..." for 2 s, then moves on. **Skip** moves on immediately. **Back** returns to the Wi-Fi list. "Moves on" means `/setup/preferences`. |
+| `/setup/linkedin` | Setup step 2: LinkedIn | Shows a QR code and the hard-coded code "VK3-7CA". The QR is real and scannable. It opens https://cs171.danglorioso.com/api/linkedin, which starts a real LinkedIn sign-in on the participant's own phone (see "LinkedIn sign-in" below). `app/components/LinkedInQr.tsx` was generated once with the `qrcode` npm CLI. It's 29 × 29 modules, where the Figma's QR was a placeholder. A finished sign-in, or the facilitator's **LinkedIn paired** command (`/control`), shows "Connected! One last step..." for 2 s, then moves on. The "beacon.link/go" code isn't wired to anything. **Skip** moves on immediately. **Back** returns to the Wi-Fi list. "Moves on" means `/setup/preferences`. |
 | `/setup/preferences` | Setup step 3: job preferences | An overview of six fields. Tapping a field opens its panel:<br>- **Location**: the native iPhone keyboard. "Did you mean: Medford, MA?" appears once anything is typed; tapping it saves "Medford, MA", and Enter saves the typed text.<br>- **Job Type**: tap one option.<br>- **Salary Range**, **Location Range**, **Company Size**: sliders. Tapping the blue value button saves.<br>- **Benefits**: multi-select, then Save. **Optional.**<br>**Complete** appears once the five required fields are set (everything except Benefits), and goes to the awake `/home`. **Back** goes to `/setup/linkedin`. Slider ranges (team decision): 5–100 miles in steps of 5; >$15–>$100/hr in steps of $1; company size >10/50/100/500/1,000/5,000. Sliders open at the Figma example values (20 miles, >$28/hr, >100 employees) when unset. Knob positions differ from the Figma, which assumed other ranges. |
 | `/home` | Home (awake) | Live clock. Tapping the time puts the screen to sleep immediately. The Interview Practice card names the last job applied to (Mystic Motion Labs, the Figma example, until then). |
 | `/home` | Home (sleeping) | Shown after 60 s with no taps. Tapping anywhere wakes it; that first tap does not trigger the button under it. |
@@ -134,6 +134,20 @@ Colors in `tokens.ts`:
 - Each device also reports the job in its last alert; `/control` shows it with whether it fits the scenario card (`breaks` in `jobs.ts`), to help score Task 2. It's in memory only, so a page reload clears it.
 - Redis keys are prefixed with the environment (`jobBeacon:wizard:production|preview|local`), so local dev and preview deployments never drive the production test phone.
 - Commands go to **every** connected device on that environment. `/control` warns when more than one is connected. The endpoints have no authentication: anyone who knows the URL can send commands.
+
+### LinkedIn sign-in (setup step 2)
+
+The pairing is real. The job alerts after it stay mock.
+
+- Flow: "Sign In with LinkedIn using OpenID Connect", authorization code flow (`app/api/linkedin/`):
+  1. The QR code opens `GET /api/linkedin`. It sets a 10-minute `jb_linkedin_state` cookie (CSRF) and redirects to LinkedIn with scope `openid profile`.
+  2. LinkedIn redirects to `/api/linkedin/callback`. The callback checks the state and exchanges the code, which proves the sign-in was real. It then pushes `linkedin-linked` with `via: "linkedin"`, and `/control` labels that command "participant signed in to LinkedIn".
+  3. The participant's phone ends on `/api/linkedin/done`, a plain HTML page (not a Figma screen). It says whether the sign-in was linked, cancelled, expired, or failed.
+- **Nothing about the participant is read or stored.** The access token is thrown away and the ID token is never decoded. Don't add profile reads without team approval and participant consent.
+- Env vars: `LINKEDIN_CLIENT_ID` / `LINKEDIN_CLIENT_SECRET`, from the LinkedIn developer app's Auth tab.
+  - Without them, the QR code just opens https://www.linkedin.com, and the facilitator presses **LinkedIn paired**. `/control` shows whether sign-in is on.
+  - The app's Redirect URLs must include `https://cs171.danglorioso.com/api/linkedin/callback`.
+- The QR code always points at production. LinkedIn only redirects to registered https URLs, so sign-in can't be completed against a local or preview server. The callback signals the production devices only.
 
 ## Gotchas
 

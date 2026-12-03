@@ -13,7 +13,8 @@ import {
 // Facilitator-only page (Milestone 5a, "Wizard-of-Oz"). Open it on the facilitator's laptop; the participant never sees it.
 // Commands go through /api/wizard to every copy of the app running on this deployment, which checks in every second.
 
-type Status = { now: number; devices: DeviceStatus[]; commands: WizardCommand[] };
+/** linkedInSignIn: whether the QR code starts a real LinkedIn sign-in (LINKEDIN_CLIENT_ID / _SECRET are set). */
+type Status = { now: number; devices: DeviceStatus[]; commands: WizardCommand[]; linkedInSignIn: boolean };
 
 type Action = {
   label: string;
@@ -26,7 +27,7 @@ type Action = {
 const ACTIONS: Action[] = [
   {
     label: "LinkedIn paired",
-    when: "Task 1, after the participant scans the QR code and attempts to sign in.",
+    when: "Task 1. Sent automatically when the participant signs in to LinkedIn from the QR code. Press it yourself if they can't or won't sign in.",
     command: "linkedin-linked",
     blockedBy: (devices) =>
       devices.some((d) => d.pathname === "/setup/linkedin") ? null : "Device must be on setup step 2 (LinkedIn).",
@@ -223,6 +224,13 @@ export default function ControlPanel() {
                     {sending !== null && sending === action.command ? "Sending…" : action.label}
                   </button>
                   <p className="mt-2 text-sm text-neutral-300">{action.when}</p>
+                  {action.command === "linkedin-linked" && status && (
+                    <p className="mt-1 text-sm text-neutral-400">
+                      {status.linkedInSignIn
+                        ? "LinkedIn sign-in is on."
+                        : "LinkedIn sign-in is off (LINKEDIN_CLIENT_ID / LINKEDIN_CLIENT_SECRET not set): the QR code only opens linkedin.com, so press this yourself."}
+                    </p>
+                  )}
                   {blocked && <p className="mt-1 text-sm text-neutral-500">{blocked}</p>}
                 </div>
               );
@@ -240,7 +248,10 @@ export default function ControlPanel() {
                 {status.commands.map((command) => (
                   <tr key={command.seq} className="border-t border-neutral-800">
                     <td className="py-1.5 pr-4 text-neutral-400 tabular-nums">{timeOf(command.at)}</td>
-                    <td className="py-1.5 pr-4">{COMMAND_LABELS[command.type] ?? command.type}</td>
+                    <td className="py-1.5 pr-4">
+                      {COMMAND_LABELS[command.type] ?? command.type}
+                      {command.via === "linkedin" && <span className="text-neutral-400"> · participant signed in to LinkedIn</span>}
+                    </td>
                     <td className="py-1.5 text-neutral-400">{deliveryLabel(command, status)}</td>
                   </tr>
                 ))}

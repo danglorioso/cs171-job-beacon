@@ -10,8 +10,12 @@ export type WizardCommandType = (typeof WIZARD_COMMANDS)[number];
 export const isWizardCommand = (value: unknown): value is WizardCommandType =>
   typeof value === "string" && (WIZARD_COMMANDS as readonly string[]).includes(value);
 
-/** A command as stored on the server. `seq` is its 1-based position in the command list. */
-export type WizardCommand = { seq: number; type: WizardCommandType; at: number };
+/**
+ * A command as stored on the server. `seq` is its 1-based position in the command list.
+ * `via` is set when the app sent the command itself rather than the facilitator: "linkedin" means the
+ * participant finished the real LinkedIn sign-in (/api/linkedin/callback).
+ */
+export type WizardCommand = { seq: number; type: WizardCommandType; at: number; via?: "linkedin" };
 
 /** What each running copy of the app reports about itself on every poll. */
 export type DeviceReport = {

@@ -20,7 +20,7 @@ const KEY_TTL_S = 7 * 24 * 60 * 60;
 const FORGET_DEVICE_MS = 60_000;
 const RECENT_COMMANDS = 10;
 
-type StoredCommand = { type: WizardCommandType; at: number };
+type StoredCommand = Omit<WizardCommand, "seq">;
 
 let client: Redis | null | undefined;
 
@@ -37,8 +37,8 @@ export function getRedis(): Redis | null {
 export const notConfigured = () =>
   Response.json({ error: "Wizard-of-Oz backend not configured (missing KV_REST_API_URL / KV_REST_API_TOKEN)." }, { status: 503 });
 
-export async function pushCommand(redis: Redis, type: WizardCommandType): Promise<number> {
-  const command: StoredCommand = { type, at: Date.now() };
+export async function pushCommand(redis: Redis, type: WizardCommandType, via?: StoredCommand["via"]): Promise<number> {
+  const command: StoredCommand = via ? { type, at: Date.now(), via } : { type, at: Date.now() };
   const [seq] = await redis.multi().rpush(COMMANDS_KEY, command).expire(COMMANDS_KEY, KEY_TTL_S).exec<[number, number]>();
   return seq;
 }
