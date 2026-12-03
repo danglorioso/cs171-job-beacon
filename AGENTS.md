@@ -22,7 +22,7 @@ Job Beacon is an alarm-clock-like physical device with a beacon on top that ligh
 2. **Do not do more than what is asked.** No extra features, refactors, or "improvements" beyond the request.
 3. **Ask before assuming.** If anything is ambiguous (sizes, behavior, which screen a button opens, colors), ask a clarifying question before implementing. Do not make assumptions without permission.
 4. **Every reference image must be implemented exactly** — layout, spacing, sizes, proportions, colors, text, and icon placement. "Close enough" is not acceptable; fidelity to the Figma designs is graded.
-5. **Implement only the iPhone screen.** In the Figma frames, the iPhone screen is the white area inside the pink device casing. Do not build the pink casing or the dashed beacon outline above it; those depict the physical product.
+5. **Screens are the iPhone screen only.** In the Figma frames, the iPhone screen is the white area inside the pink device casing; that's what each screen implements. The casing, feet, desk, and beacon are drawn once, around the screen, in the desktop view only (team decision, 2026-12-03; see below). Never draw them inside a screen.
 6. **Hard-code example data** (job titles, counts, companies, must-haves) exactly as shown in the design. It will be replaced with real data later.
 7. **Do not wire buttons to screens until instructed.** Buttons stay inert until the team says which screen they open and that screen is built.
 8. **Clocks show the user's live current time**, not the time printed in the mockup.
@@ -32,15 +32,16 @@ Job Beacon is an alarm-clock-like physical device with a beacon on top that ligh
 
 - Target device: iPhone 17-class, 19.5:9 aspect ratio, **landscape**: **852 × 393 CSS px**.
 - PWA manifest (`public/manifest.json`) locks orientation to `landscape`.
-- Desktop browser (mouse/trackpad, detected with `@media (hover: hover) and (pointer: fine)`): the app renders inside a device frame whose interior is exactly the 852 × 393 Figma canvas, with rounded corners and a black bezel. There is no dynamic island in the frame.
+- Desktop browser (mouse/trackpad, detected with `@media (hover: hover) and (pointer: fine)`): for realistic testing, the app is drawn as the physical device on a desk, following the team's device sketch: a cream wall, a brown desk, the pink casing (32px thick incl. a 3px black outline, 45px outer radius) around a screen of exactly 852 × 393 with 28px corners, two 120 × 58 feet (120px in from each side), and the beacon dome on top. The sketch's text labels and arrows are annotations and aren't drawn. Colors and sizes were estimated by eye from the sketch; replace them with Figma values if the team exports the casing.
 - Real iPhone (touch): the app fills the viewport and respects `env(safe-area-inset-*)`, so content is inset slightly from the real Dynamic Island.
-- The frame lives in `app/components/DeviceShell.tsx` (`.device-frame` / `.device-frame__screen`) and `app/globals.css`. Do not change its dimensions without team approval.
-- Prototype-testing controls appear **only in the desktop view, outside the bezel**, and are hidden on a real iPhone:
+- The scene lives in `app/components/DeviceShell.tsx` (`.device-stage` / `.device-casing` / `.device-frame` / `.device-frame__screen` / `.device-foot`) and `app/globals.css` (sizes and colors are CSS variables at the top). Do not change its dimensions without team approval.
+- Prototype-testing controls appear **only in the desktop view, outside the casing** (on the desk), and are hidden on a real iPhone:
   - a **Wizard-of-Oz "Trigger job alert" button** below the frame. It's enabled only on the home screens (awake and asleep), notifications, settings, and interview prep. It's disabled during boot-up, on Welcome, and during setup. The allowed routes are listed in `ALERT_ALLOWED_ROUTES` in `DeviceShell.tsx`, which currently contains only `/home`. **Add the notifications, settings, and interview prep routes there when you build those screens.**
   - a **"Simulate LinkedIn linked" button**, enabled only on `/setup/linkedin`. It fires the `LINKEDIN_LINKED_EVENT` window event (`app/components/wizard.ts`), which the page listens for;
-  - a **"Reset simulation" button** next to it. It does a full page reload of `/`, which clears all in-memory state and replays the boot-up screen, like power-cycling the device. If prototype state is ever persisted (e.g. setup answers in `localStorage`), clear it here too.
-  - a **simulated beacon** above the frame on every screen. When it's off, it's a dashed outline dome (418 × 103, matching the Figma references). While an alert is showing, it's a solid yellow glowing dome (486 × 115). The dashes are light gray (`#D9D9D9`) rather than the references' black, so they show against the dark desktop backdrop.
-  These will move to a separate facilitator/admin side later. Don't put testing controls inside the phone screen.
+  - a **"Reset simulation" button** next to it. It clears all persisted prototype state (`clearPreferences()` and `clearSettings()`), then does a full page reload of `/`, which clears all in-memory state and replays the boot-up screen, like power-cycling the device. If you persist any new prototype state, clear it here too.
+  - a **simulated beacon** above the casing on every screen. When it's off, it's a black dashed outline dome (418 × 103, matching the Figma references). While an alert is showing, it's a solid yellow glowing dome (486 × 115).
+  Don't put testing controls inside the phone screen.
+- **Remote Wizard-of-Oz control (`/control`)**, for user testing (Milestone 5a): the facilitator opens `/control` on their own laptop, and the participant uses the app on the test iPhone (or a desktop browser). See "Wizard-of-Oz backend" below.
 - Font: **Inter** everywhere (loaded with `next/font/google` in `app/layout.tsx`). Some Figma frames (e.g. boot-up) were drawn in Roboto; the team decided to keep Inter and match the reference **text widths**. Letter heights will differ slightly on those frames.
 
 ## Implementing a Figma screen
@@ -59,13 +60,13 @@ Screenshot the real rendered app and compare it to the reference. Checking marku
 # Start the dev server, wait until it responds, then (macOS Chrome path; adjust for your OS):
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --headless=new --disable-gpu --no-sandbox \
-  --window-size=912,660 \
+  --window-size=1000,800 \
   --screenshot=/tmp/out.png \
   --virtual-time-budget=4000 --hide-scrollbars \
   http://localhost:3000/home
 ```
 
-- With `--window-size=912,660`, the 852 × 393 screen starts at pixel (30, 149) in the capture. That's 24px of page padding, plus 115px reserved for the beacon dome, plus the 10px bezel.
+- With `--window-size=1000,800`, the 852 × 393 screen starts at pixel (74, 171) in the capture. Vertically, that's 24px of page padding, plus 115px reserved for the beacon dome, plus the 32px casing. Horizontally, the 916px-wide casing is centered, so (1000 − 916) / 2 + 32 = 74.
 - `--virtual-time-budget=65000` fast-forwards 65 seconds, which captures the `/home` sleep state.
 - States that need a click (such as the job alert) can't be captured with `--screenshot` alone. Drive Chrome with `--remote-debugging-port` over the DevTools protocol (Node 22 has a built-in `WebSocket`), click the element with `Runtime.evaluate`, then call `Page.captureScreenshot`.
 - For exact matching, measure **both** the reference PNG and your screenshot with Python + Pillow (PIL). Sample exact hex colors from the reference, find the bounding box of the dark text pixels on each line, and compare widths and centers after scaling. Aim for within 1–2 px.
@@ -81,7 +82,9 @@ Screenshot the real rendered app and compare it to the reference. Checking marku
 | `/setup/preferences` | Setup step 3: job preferences | An overview of six fields. Tapping a field opens its panel:<br>- **Location**: the native iPhone keyboard. "Did you mean: Medford, MA?" appears once anything is typed; tapping it saves "Medford, MA", and Enter saves the typed text.<br>- **Job Type**: tap one option.<br>- **Salary Range**, **Location Range**, **Company Size**: sliders. Tapping the blue value button saves.<br>- **Benefits**: multi-select, then Save. **Optional.**<br>**Complete** appears once the five required fields are set (everything except Benefits), and goes to the awake `/home`. **Back** goes to `/setup/linkedin`. Slider ranges (team decision): 5–100 miles in steps of 5; >$15–>$100/hr in steps of $1; company size >10/50/100/500/1,000/5,000. Sliders open at the Figma example values (20 miles, >$28/hr, >100 employees) when unset. Knob positions differ from the Figma, which assumed other ranges. |
 | `/home` | Home (awake) | Live clock. Tapping the time puts the screen to sleep immediately. Bell, gear, and Practice buttons are not wired yet. |
 | `/home` | Home (sleeping) | Shown after 60 s with no taps. Tapping anywhere wakes it; that first tap does not trigger the button under it. |
-| post-setup screens | Job alert | Triggered by the Wizard-of-Oz button. Replaces the current screen and lights the simulated beacon. Never auto-sleeps. Dismissed by the X, or by tapping anywhere except See Job / Manage Alerts / Practice. Dismissing always lands on `/home`, awake. See Job, Manage Alerts, and Practice are not wired yet. |
+| post-setup screens | Job alert | Triggered by the Wizard-of-Oz button or the remote "Send job match alert" command. Plays the chime. Replaces the current screen and lights the simulated beacon. Never auto-sleeps. Dismissed by the X, or by tapping anywhere except See Job / Manage Alerts / Practice. Dismissing always lands on `/home`, awake. See Job, Manage Alerts, and Practice are not wired yet. |
+
+| `/control` | Wizard-of-Oz control (facilitator only) | Full page, outside the device; not a Figma screen. Shows each connected device (current screen, beacon lit/off, last check-in), the four commands from the evaluation plan with when to use each, and recent commands with delivery status. A command button is disabled when no connected device could act on it, mirroring the desktop buttons. **Application complete** is disabled until its screen is designed. Reset asks for confirmation. |
 
 Shared pieces (in `app/components/`):
 
@@ -91,6 +94,7 @@ Shared pieces (in `app/components/`):
 - `icons.tsx`: the icon SVGs. `tokens.ts`: the colors.
 - `SetupChrome.tsx`: `SetupHeader` ("Step N of 3" plus progress dots) and `SetupButton` (gray bordered button), shared by all setup steps.
 - `BootGate.tsx`: the boot-up screen. It wraps Welcome and swaps to it after 5 s.
+- `wizard.ts`: Wizard-of-Oz command types and timings, shared by the device, `/control`, and the API. `useRemoteWizard.ts`: the device's polling loop. `chime.ts`: the job-alert chime. It's a **placeholder** synthesized with Web Audio (two sine notes, B5 → E6), since there's no sound file yet. It's unlocked by the first tap or click, because browsers block audio until then.
 - **`preferences.ts`: the saved job preferences. Use this for the settings page too; don't create a second store.**
   - `const [prefs, updatePrefs] = usePreferences()` reads the preferences and re-renders when they change. `updatePrefs({ jobType: "Full-time" })` saves a partial update.
   - Values are persisted to `localStorage` under the key `jobBeacon.preferences`, so they survive reloads and app relaunches. Reset simulation calls `clearPreferences()`.
@@ -120,8 +124,18 @@ Colors in `tokens.ts`:
 
 - The bell, gear, mic, and bookmark icons use Material icon shapes as stand-ins. The hourglass, arrows, and logo are hand-drawn SVGs. Swap in exported Figma SVGs when available.
 
+## Wizard-of-Oz backend
+
+- Store: **Upstash Redis** (`job-beacon-wizard`, Vercel Marketplace, pay-as-you-go, `iad1`), connected to the `cs171` Vercel project. Its env vars are `KV_REST_API_URL` / `KV_REST_API_TOKEN`; run `vercel env pull` to get them locally. Without them, the API returns 503, the device stops polling, and the desktop buttons still work.
+- Every copy of the app (`DeviceShell` → `useRemoteWizard`) POSTs `/api/wizard/device` once a second while visible. It reports its screen, its alert state, and the last command it received, and gets back any newer commands. `/control` polls `GET /api/wizard` and sends commands with `POST /api/wizard` (`{ "type": "job-alert" | "linkedin-linked" | "reset" }`).
+- Commands are appended to a Redis list, so a command's sequence number is its list position. A device that just loaded starts from the end of the list and never replays old commands. Commands older than 30 s are skipped.
+- The device ignores a command wherever the matching desktop button would be disabled: an alert only arrives on `ALERT_ALLOWED_ROUTES` with no alert already showing, and LinkedIn paired only works on `/setup/linkedin`.
+- Redis keys are prefixed with the environment (`jobBeacon:wizard:production|preview|local`), so local dev and preview deployments never drive the production test phone.
+- Commands go to **every** connected device on that environment. `/control` warns when more than one is connected. The endpoints have no authentication: anyone who knows the URL can send commands.
+
 ## Gotchas
 
 - **Stale CSS in dev:** the Turbopack dev server sometimes serves an old stylesheet after you add new Tailwind arbitrary classes. If a style change doesn't show up, stop the server, run `rm -rf .next`, and restart it. Alternatively, verify against `npm run build && npx next start -p 3001`.
 - **Pages don't unmount when you navigate away.** `cacheComponents: true` makes Next.js keep up to 3 visited routes alive but hidden (React `<Activity>`), and returning restores their state and re-runs their effects. A flow page left in a "Connected!" state would come back in that state and redirect again. Any page that should start fresh on each visit must reset its state in a `useLayoutEffect` cleanup (see `app/setup/wifi/page.tsx`). Details: `node_modules/next/dist/docs/01-app/02-guides/preserving-ui-state.md`. In tests, hidden pages stay in the DOM, so filter elements with `el.checkVisibility()` before clicking them.
+- **Polling pauses in hidden tabs.** A device tab that isn't visible doesn't check in, so `/control` shows it as disconnected. When testing both on one machine, put the device and `/control` in separate windows, not tabs.
 - **Next.js 16 differs from older versions.** Read the docs in `node_modules/next/dist/docs/` before using a Next.js API (see the managed block above).

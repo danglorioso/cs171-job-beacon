@@ -99,6 +99,17 @@ export function saveAlarm(settings: AlarmSettings) {
   write(ALARM_KEY, settings);
 }
 
+/** Reset simulation: back to the Figma defaults. */
+export function clearSettings() {
+  try {
+    window.localStorage.removeItem(JOB_KEY);
+    window.localStorage.removeItem(ALARM_KEY);
+  } catch {
+    // Storage unavailable: nothing was saved.
+  }
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
 // ---- Labels shown for slider positions ----
 
 function hourLabel(hour: number) {
