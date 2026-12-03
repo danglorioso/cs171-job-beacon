@@ -69,13 +69,6 @@ export default function LinkedInSetupPage() {
             <LinkedInQr size={119} />
           </div>
 
-          <p className="absolute left-[429px] top-[134px] whitespace-pre text-[14.85px] leading-[18px]">
-            On your phone or laptop,  go to beacon.link/go and enter:
-          </p>
-          <p className="absolute left-[566px] top-[182px] text-[26px] font-bold leading-[29px]">
-            VK3-7CA
-          </p>
-
           <StepButton onClick={() => router.push("/setup/wifi")} className="left-[68px]">
             Back
           </StepButton>
