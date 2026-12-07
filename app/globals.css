@@ -111,9 +111,10 @@ body {
   background: var(--slider-blue);
 }
 
-/* The simulated beacon and device casing exist only in the desktop view. */
+/* The simulated beacon, device casing, and link to /control exist only in the desktop view. */
 .beacon-sim,
-.device-foot {
+.device-foot,
+.control-link {
   display: none;
 }
 
@@ -139,6 +140,7 @@ body {
   }
 
   .device-stage {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -188,6 +190,22 @@ body {
 
   .device-foot--right {
     right: calc(120px - var(--casing-stroke));
+  }
+
+  /* Facilitator link to /control, on "/" only. Sits on the desk (the stage's bottom edge is always desk). */
+  .control-link {
+    display: block;
+    position: absolute;
+    right: 20px;
+    bottom: 16px;
+    font-size: 13px;
+    color: var(--wall);
+    opacity: 0.7;
+    text-decoration: underline;
+  }
+
+  .control-link:hover {
+    opacity: 1;
   }
 
   /* Sized to the lit dome so the device doesn't jump when the beacon lights;

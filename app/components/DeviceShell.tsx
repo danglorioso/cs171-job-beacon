@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { clearSettings } from "../settings/store";
 import { playChime, unlockChime } from "./chime";
@@ -17,7 +18,8 @@ const AUDIO_UNLOCK_EVENTS = ["pointerup", "touchend", "click", "keydown"] as con
 
 const matchesRoute = (pathname: string, route: string) => pathname === route || pathname.startsWith(`${route}/`);
 
-// Testing controls live on the facilitator's /control page; nothing here is visible to the participant except the device.
+// Testing controls live on the facilitator's /control page; nothing here is visible to the participant except the device,
+// plus a small link to /control on the desk under the device, on "/" in the desktop view only (team decision, 2026-12-06).
 export default function DeviceShell({ children }: { children: ReactNode }) {
   const [alertActive, setAlertActive] = useState(false);
   const [alertDestination, setAlertDestination] = useState<"/job" | "/practice" | "/settings/alarm" | null>(null);
@@ -110,6 +112,12 @@ export default function DeviceShell({ children }: { children: ReactNode }) {
         <div className="device-foot device-foot--left" aria-hidden="true" />
         <div className="device-foot device-foot--right" aria-hidden="true" />
       </div>
+
+      {pathname === "/" && (
+        <Link href={CONTROL_ROUTE} className="control-link">
+          Wizard-of-Oz control &rarr;
+        </Link>
+      )}
     </div>
   );
 }
