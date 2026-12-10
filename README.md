@@ -70,7 +70,7 @@ In a desktop browser, the app is drawn as the physical Job Beacon on a desk, wit
 <tr><td width="50%"><img src="docs/screenshots/31-settings-alarm.png" alt="Alarm settings" width="420"><br>Alarm settings</td><td width="50%"><img src="docs/screenshots/32-settings-wifi.png" alt="Wi-Fi settings" width="420"><br>Wi-Fi settings</td></tr>
 </table>
 
-<details>
+<details open>
 <summary>More settings screens</summary>
 
 <table>
