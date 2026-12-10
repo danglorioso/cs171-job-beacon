@@ -14,3 +14,7 @@ npm run dev
 ```
 
 Then open http://localhost:3000 in your browser.
+
+Public deployment is accessible at: cs171.danglorioso.com.
+
+The Wizard-of-Oz backend is accessible at cs171.danglorioso.com/control.
