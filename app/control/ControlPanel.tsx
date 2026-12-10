@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { findJob } from "../components/jobs";
+import { ACTION_BLUE, CREAM } from "../components/tokens";
 import {
   COMMAND_MAX_AGE_MS,
   WIZARD_POLL_MS,
@@ -12,51 +13,37 @@ import {
 
 // Facilitator-only page (Milestone 5a, "Wizard-of-Oz"). Open it on the facilitator's laptop; the participant never sees it.
 // Commands go through /api/wizard to every copy of the app running on this deployment, which checks in every second.
+// Deliberately simple (team decision, 2026-12-10): the connected devices, the buttons, and recent commands, with no other text.
+// A button is grayed out when no connected device could act on it.
 
-/** linkedInSignIn: whether the QR code starts a real LinkedIn sign-in (LINKEDIN_CLIENT_ID / _SECRET are set). */
-type Status = { now: number; devices: DeviceStatus[]; commands: WizardCommand[]; linkedInSignIn: boolean };
+type Status = { now: number; devices: DeviceStatus[]; commands: WizardCommand[] };
 
 type Action = {
   label: string;
-  when: string;
-  command: WizardCommandType | null;
-  /** Why the button is disabled right now, or null if it can be sent. */
-  blockedBy: (devices: DeviceStatus[]) => string | null;
+  command: WizardCommandType;
+  /** Whether at least one connected device would act on the command. */
+  canSend: (devices: DeviceStatus[]) => boolean;
 };
 
 const ACTIONS: Action[] = [
-  {
-    label: "LinkedIn paired",
-    when: "Task 1. Sent automatically when the participant signs in to LinkedIn from the QR code. Press it yourself if they can't or won't sign in.",
-    command: "linkedin-linked",
-    blockedBy: (devices) =>
-      devices.some((d) => d.pathname === "/setup/linkedin") ? null : "Device must be on setup step 2 (LinkedIn).",
-  },
-  {
-    label: "Send job match alert",
-    when: "Task 2, about 10 seconds after the task card is put down. Shows the next mock job, lights the beacon, and plays the chime.",
-    command: "job-alert",
-    blockedBy: (devices) => (devices.some((d) => !d.alertActive) ? null : "A job alert is already showing."),
-  },
-  {
-    label: "Application complete",
-    when: "Task 2, when they say they've finished applying on their phone.",
-    command: null,
-    blockedBy: () => "Not built yet: this screen needs a design.",
-  },
-  {
-    label: "Reset",
-    when: "Between participants. Replays boot-up and clears all saved data (preferences, settings, applied job).",
-    command: "reset",
-    blockedBy: () => null,
-  },
+  { label: "Send job match alert", command: "job-alert", canSend: (devices) => devices.some((d) => !d.alertActive) },
+  { label: "LinkedIn paired", command: "linkedin-linked", canSend: (devices) => devices.some((d) => d.pathname === "/setup/linkedin") },
+  { label: "Reset", command: "reset", canSend: (devices) => devices.length > 0 },
 ];
 
 const COMMAND_LABELS: Record<WizardCommandType, string> = {
-  "linkedin-linked": "LinkedIn paired",
   "job-alert": "Send job match alert",
+  "linkedin-linked": "LinkedIn paired",
   reset: "Reset",
 };
+
+const timeOf = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+
+function deliveryLabel(command: WizardCommand, status: Status) {
+  if (status.devices.some((d) => d.since !== null && d.since >= command.seq)) return "Delivered";
+  if (status.devices.length === 0) return "Device offline";
+  return status.now - command.at > COMMAND_MAX_AGE_MS ? "Not delivered (expired)" : "Waiting for device…";
+}
 
 const SCREENS: [route: string, name: string][] = [
   ["/setup/wifi", "Setup step 1 · Wi-Fi"],
@@ -76,46 +63,58 @@ function screenName(device: DeviceStatus) {
   return match ? match[1] : device.pathname;
 }
 
-const timeOf = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
-
-function deliveryLabel(command: WizardCommand, status: Status) {
-  if (status.devices.some((d) => d.since !== null && d.since >= command.seq)) return "Delivered";
-  if (status.devices.length === 0) return "Device offline";
-  return status.now - command.at > COMMAND_MAX_AGE_MS ? "Not delivered (expired)" : "Waiting for device…";
-}
-
 /** The job in the device's last alert, and whether it fits the scenario card (for scoring Task 2). */
 function LastAlertJob({ jobId }: { jobId: string | null }) {
   const job = findJob(jobId);
   return (
-    <span className="basis-full text-neutral-300">
+    <p>
       Last alert:{" "}
       {job ? (
         <>
           <strong>{job.role} @ {job.company}</strong> ·{" "}
-          {job.breaks ? <span className="text-amber-300">breaks scenario: {job.breaks}</span> : <span className="text-emerald-300">fits the scenario</span>}
+          {job.breaks ? <span className="text-amber-700">breaks scenario: {job.breaks}</span> : <span className="text-emerald-700">fits the scenario</span>}
         </>
       ) : (
         "none yet"
       )}
-    </span>
+    </p>
+  );
+}
+
+function DeviceCard({ device, now }: { device: DeviceStatus; now: number }) {
+  return (
+    <li className="flex flex-col gap-[4px] rounded-[17px] bg-white px-[23px] py-[15px] text-[15px] leading-[18px]">
+      <p className="flex">
+        <strong>{device.kind === "touch" ? "iPhone (touch)" : "Desktop browser"}</strong>
+        <span className="ml-auto text-neutral-500">seen {Math.max(0, Math.round((now - device.at) / 1000))}s ago</span>
+      </p>
+      <p>
+        Screen: <strong>{screenName(device)}</strong> <code className="text-[13px] text-neutral-500">{device.pathname}</code>
+      </p>
+      <p className="flex items-center gap-[6px]">
+        Beacon:
+        <span
+          className="inline-block size-[12px] rounded-full border border-black"
+          style={{ backgroundColor: device.alertActive ? "#FFFF54" : "transparent" }}
+        />
+        {device.alertActive ? "lit" : "off"}
+      </p>
+      <LastAlertJob jobId={device.jobId} />
+    </li>
   );
 }
 
 export default function ControlPanel() {
   const [status, setStatus] = useState<Status | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [sending, setSending] = useState<WizardCommandType | null>(null);
+  const [sending, setSending] = useState(false);
+  const devices = status?.devices ?? [];
 
   const refresh = useCallback(async () => {
     try {
       const res = await fetch("/api/wizard", { cache: "no-store" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? `Server error ${res.status}`);
-      setStatus(data);
-      setError(null);
-    } catch (e) {
-      setError(e instanceof Error && e.message !== "Failed to fetch" ? e.message : "Can't reach the server.");
+      setStatus(res.ok ? await res.json() : { now: Date.now(), devices: [], commands: [] });
+    } catch {
+      setStatus({ now: Date.now(), devices: [], commands: [] });
     }
   }, []);
 
@@ -133,130 +132,79 @@ export default function ControlPanel() {
     };
   }, [refresh]);
 
-  async function send(action: Action) {
-    if (!action.command) return;
-    if (action.command === "reset" && !window.confirm("Reset the device? This clears all saved data and replays boot-up.")) return;
-    setSending(action.command);
+  async function send(command: WizardCommandType) {
+    if (command === "reset" && !window.confirm("Reset the device? This clears all saved data and replays boot-up.")) return;
+    setSending(true);
     try {
-      const res = await fetch("/api/wizard", {
+      await fetch("/api/wizard", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: action.command }),
+        body: JSON.stringify({ type: command }),
       });
-      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? `Server error ${res.status}`);
-      await refresh();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't send the command.");
-    } finally {
-      setSending(null);
+    } catch {
+      // Server unreachable: refresh() below finds no devices, so every button grays out.
     }
+    await refresh();
+    setSending(false);
   }
 
-  const devices = status?.devices ?? [];
-
   return (
-    <div className="min-h-dvh bg-neutral-900 px-8 py-8 text-neutral-100">
-      <div className="mx-auto max-w-3xl">
-        <h1 className="text-2xl font-bold">Job Beacon · Wizard-of-Oz control</h1>
-        <p className="mt-1 text-sm text-neutral-400">
-          Facilitator only. Keep this screen away from the participant.
-        </p>
+    <div className="min-h-dvh px-8 pt-[48px] text-black" style={{ backgroundColor: CREAM }}>
+      <div className="mx-auto flex w-full max-w-[400px] flex-col gap-[24px] pb-[48px]">
+        <h1 className="text-[32px] font-bold leading-[39px]">Wizard-of-Oz Control</h1>
 
-        {error && (
-          <p role="alert" className="mt-4 rounded-md border border-red-500/60 bg-red-950 px-4 py-2 text-sm text-red-200">
-            {error}
-          </p>
-        )}
-
-        <section className="mt-6">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-400">Device</h2>
+        <section className="flex flex-col gap-[8px]">
+          <p className="text-[15px] leading-[18px]">DEVICE</p>
           {status === null ? (
-            <p className="mt-2 text-sm text-neutral-400">Connecting…</p>
+            <p className="text-[15px] leading-[18px] text-neutral-500">Connecting…</p>
           ) : devices.length === 0 ? (
-            <p className="mt-2 rounded-md border border-neutral-700 bg-neutral-800 px-4 py-3 text-sm">
+            <p className="rounded-[17px] bg-white px-[23px] py-[15px] text-[15px] leading-[18px]">
               No device connected. Open Job Beacon on the test iPhone; it checks in every second.
             </p>
           ) : (
-            <ul className="mt-2 flex flex-col gap-2">
+            <ul className="flex flex-col gap-[8px]">
               {devices.map((device) => (
-                <li key={device.deviceId} className="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-md border border-neutral-700 bg-neutral-800 px-4 py-3 text-sm">
-                  <span className="font-semibold">{device.kind === "touch" ? "iPhone (touch)" : "Desktop browser"}</span>
-                  <span>
-                    Screen: <strong>{screenName(device)}</strong>{" "}
-                    <code className="text-xs text-neutral-400">{device.pathname}</code>
-                  </span>
-                  <span className="flex items-center gap-2">
-                    Beacon:
-                    <span
-                      className="inline-block size-3 rounded-full border border-neutral-500"
-                      style={{ backgroundColor: device.alertActive ? "#FFFF54" : "transparent" }}
-                    />
-                    {device.alertActive ? "lit" : "off"}
-                  </span>
-                  <span className="ml-auto text-neutral-400">
-                    seen {Math.max(0, Math.round((status.now - device.at) / 1000))}s ago
-                  </span>
-                  <LastAlertJob jobId={device.jobId} />
-                </li>
+                <DeviceCard key={device.deviceId} device={device} now={status.now} />
               ))}
             </ul>
           )}
           {devices.length > 1 && (
-            <p className="mt-2 text-sm text-amber-300">
-              {devices.length} devices connected. Commands go to all of them.
-            </p>
+            <p className="text-[15px] leading-[18px] text-amber-700">{devices.length} devices connected. Commands go to all of them.</p>
           )}
         </section>
 
-        <section className="mt-8">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-400">Commands</h2>
-          <div className="mt-2 grid grid-cols-2 gap-3">
-            {ACTIONS.map((action) => {
-              const blocked = devices.length === 0 ? "No device connected." : action.blockedBy(devices);
-              return (
-                <div key={action.label} className="flex flex-col rounded-md border border-neutral-700 bg-neutral-800 p-4">
-                  <button
-                    type="button"
-                    onClick={() => send(action)}
-                    disabled={blocked !== null || sending !== null}
-                    className="rounded-md border border-neutral-500 bg-neutral-700 px-4 py-2 text-base font-semibold text-white enabled:cursor-pointer enabled:hover:bg-neutral-600 disabled:opacity-40"
-                  >
-                    {sending !== null && sending === action.command ? "Sending…" : action.label}
-                  </button>
-                  <p className="mt-2 text-sm text-neutral-300">{action.when}</p>
-                  {action.command === "linkedin-linked" && status && (
-                    <p className="mt-1 text-sm text-neutral-400">
-                      {status.linkedInSignIn
-                        ? "LinkedIn sign-in is on."
-                        : "LinkedIn sign-in is off (LINKEDIN_CLIENT_ID / LINKEDIN_CLIENT_SECRET not set): the QR code only opens linkedin.com, so press this yourself."}
-                    </p>
-                  )}
-                  {blocked && <p className="mt-1 text-sm text-neutral-500">{blocked}</p>}
-                </div>
-              );
-            })}
-          </div>
+        <section className="flex flex-col gap-[16px]">
+          {ACTIONS.map((action) => (
+            <button
+              key={action.command}
+              type="button"
+              onClick={() => send(action.command)}
+              disabled={sending || !action.canSend(devices)}
+              className="h-[59px] rounded-[5px] text-[24px] font-bold leading-none text-white enabled:cursor-pointer disabled:opacity-40"
+              style={{ backgroundColor: ACTION_BLUE }}
+            >
+              {action.label}
+            </button>
+          ))}
         </section>
 
-        <section className="mt-8">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-400">Recent commands</h2>
+        <section className="flex flex-col gap-[8px]">
+          <p className="text-[15px] leading-[18px]">RECENT COMMANDS</p>
           {status === null || status.commands.length === 0 ? (
-            <p className="mt-2 text-sm text-neutral-500">None yet.</p>
+            <p className="text-[15px] leading-[18px] text-neutral-500">None yet.</p>
           ) : (
-            <table className="mt-2 w-full text-left text-sm">
-              <tbody>
-                {status.commands.map((command) => (
-                  <tr key={command.seq} className="border-t border-neutral-800">
-                    <td className="py-1.5 pr-4 text-neutral-400 tabular-nums">{timeOf(command.at)}</td>
-                    <td className="py-1.5 pr-4">
-                      {COMMAND_LABELS[command.type] ?? command.type}
-                      {command.via === "linkedin" && <span className="text-neutral-400"> · participant signed in to LinkedIn</span>}
-                    </td>
-                    <td className="py-1.5 text-neutral-400">{deliveryLabel(command, status)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ul className="rounded-[17px] bg-white px-[23px] py-[7px] text-[15px] leading-[18px]">
+              {status.commands.map((command) => (
+                <li key={command.seq} className="flex gap-[12px] border-t border-neutral-200 py-[8px] first:border-t-0">
+                  <span className="shrink-0 tabular-nums text-neutral-500">{timeOf(command.at)}</span>
+                  <span>
+                    {COMMAND_LABELS[command.type] ?? command.type}
+                    {command.via === "linkedin" && <span className="text-neutral-500"> · participant signed in to LinkedIn</span>}
+                  </span>
+                  <span className="ml-auto shrink-0 text-neutral-500">{deliveryLabel(command, status)}</span>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
       </div>

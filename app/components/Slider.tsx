@@ -30,10 +30,14 @@ export default function Slider({ x0, x1, trackTop, trackBottom, knobY, knobSize,
   const top = knobY - HIT_HEIGHT / 2;
   const knobX = value * width;
 
-  function moveTo(clientX: number) {
+  function moveTo({ clientX, clientY }: { clientX: number; clientY: number }) {
     const rect = ref.current?.getBoundingClientRect();
     if (!rect) return;
-    onChange(Math.min(1, Math.max(0, (clientX - rect.left) / rect.width)));
+    // On a phone held upright the whole app is turned 90° clockwise (globals.css), so the track runs down the screen
+    // and its box is taller than wide. Level, it's always wider than tall.
+    const rotated = rect.height > rect.width;
+    const position = rotated ? (clientY - rect.top) / rect.height : (clientX - rect.left) / rect.width;
+    onChange(Math.min(1, Math.max(0, position)));
   }
 
   return (
@@ -50,10 +54,10 @@ export default function Slider({ x0, x1, trackTop, trackBottom, knobY, knobSize,
       style={{ left: x0, top, width, height: HIT_HEIGHT }}
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
-        moveTo(e.clientX);
+        moveTo(e);
       }}
       onPointerMove={(e) => {
-        if (e.currentTarget.hasPointerCapture(e.pointerId)) moveTo(e.clientX);
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) moveTo(e);
       }}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") onChange(Math.min(1, value + 0.02));

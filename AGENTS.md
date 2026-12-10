@@ -31,7 +31,7 @@ Job Beacon is an alarm-clock-like physical device with a beacon on top that ligh
 ## Device and screen spec
 
 - Target device: iPhone 17-class, 19.5:9 aspect ratio, **landscape**: **852 × 393 CSS px**.
-- PWA manifest (`public/manifest.json`) locks orientation to `landscape`.
+- PWA manifest (`public/manifest.json`) locks orientation to `landscape`. iOS ignores that lock and has no API to lock orientation, so on a phone held upright (portrait, touch) `globals.css` draws the whole app turned 90° clockwise. It reads upright once the phone is turned left, even with Rotation Lock on, and the safe-area insets follow the phone's physical edges. Anything that does its own pointer math must handle the turned axis; see `Slider.tsx`. Native `<input type="range">` tracks correctly in WebKit (all iPhone browsers) but not in Chromium.
 - Desktop browser (mouse/trackpad, detected with `@media (hover: hover) and (pointer: fine)`): for realistic testing, the app is drawn as the physical device on a desk, following the team's device sketch: a cream wall, a brown desk, the pink casing (32px thick incl. a 3px black outline, 45px outer radius) around a screen of exactly 852 × 393 with 28px corners, two 120 × 58 feet (120px in from each side), and the beacon dome on top. The sketch's text labels and arrows are annotations and aren't drawn. Colors and sizes were estimated by eye from the sketch; replace them with Figma values if the team exports the casing.
 - Real iPhone (touch): the app fills the viewport and respects `env(safe-area-inset-*)`, so content is inset slightly from the real Dynamic Island.
 - The scene lives in `app/components/DeviceShell.tsx` (`.device-stage` / `.device-casing` / `.device-frame` / `.device-frame__screen` / `.device-foot`) and `app/globals.css` (sizes and colors are CSS variables at the top). Do not change its dimensions without team approval.
@@ -84,7 +84,7 @@ Screenshot the real rendered app and compare it to the reference. Checking marku
 | any screen | Job alert | Triggered by the "Send job match alert" command (`/control`). Shows the next mock job and plays the chime. Replaces the current screen and lights the simulated beacon. Never auto-sleeps. Dismissed by the X, or by tapping anywhere except See Job / Manage Alerts / Practice. Dismissing always lands on `/home`, awake, even if the alert interrupted setup. |
 | `/job` | Job details | The current alert's job (the Figma example if no alert has arrived). "Matching MUST-HAVES" lists only the saved must-haves this job meets, in the Figma's order (pay is in the details, not a pill). **Apply** shows "Sent to LinkedIn!" and records the job as applied. Each new alert starts the page fresh. |
 
-| `/control` | Wizard-of-Oz control (facilitator only) | Full page, outside the device; not a Figma screen. Shows each connected device (current screen, beacon lit/off, last check-in, last alert's job and whether it fits the scenario), the four commands from the evaluation plan with when to use each, and recent commands with delivery status. A command button is disabled when no connected device could act on it, e.g. no alert while one is showing. **Application complete** is disabled until its screen is designed. Reset asks for confirmation. |
+| `/control` | Wizard-of-Oz control (facilitator only) | Full page, outside the device; not a Figma screen. Deliberately simple, in the app's style (cream page, white cards, Action blue buttons; team decision, 2026-12-10): each connected device (current screen, beacon lit/off, last check-in, last alert's job and whether it fits the scenario), then three stacked buttons (**Send job match alert**, **LinkedIn paired**, **Reset**), then recent commands with delivery status. No per-button explanations. A button is grayed out, without explanation, when no connected device could act on it, e.g. no alert while one is showing. Reset asks for confirmation. The evaluation plan's **Application complete** command was dropped because its screen was never designed. |
 
 Shared pieces (in `app/components/`):
 
@@ -146,7 +146,7 @@ The pairing is real. The job alerts after it stay mock.
   3. The participant's phone ends on `/api/linkedin/done`, a plain HTML page (not a Figma screen). It says whether the sign-in was linked, cancelled, expired, or failed.
 - **Nothing about the participant is read or stored.** The access token is thrown away and the ID token is never decoded. Don't add profile reads without team approval and participant consent.
 - Env vars: `LINKEDIN_CLIENT_ID` / `LINKEDIN_CLIENT_SECRET`, from the LinkedIn developer app's Auth tab.
-  - Without them, the QR code just opens https://www.linkedin.com, and the facilitator presses **LinkedIn paired**. `/control` shows whether sign-in is on.
+  - Without them, the QR code just opens https://www.linkedin.com, and the facilitator presses **LinkedIn paired**. `GET /api/wizard` reports whether sign-in is on (`linkedInSignIn`).
   - The app's Redirect URLs must include `https://cs171.danglorioso.com/api/linkedin/callback`.
 - The QR code always points at production. LinkedIn only redirects to registered https URLs, so sign-in can't be completed against a local or preview server. The callback signals the production devices only.
 
