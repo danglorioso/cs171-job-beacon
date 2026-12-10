@@ -10,7 +10,7 @@ The prototype is live at **https://cs171.danglorioso.com**.
 - **On an iPhone:** open the link in Safari, then tap Share → Add to Home Screen to install it as an app. The app is landscape-only, so hold the phone sideways. Please note that the app is designed for an iPhone 17 Pro.
 - **Wizard-of-Oz control:** https://cs171.danglorioso.com/control is the facilitator page we used during our evaluation to drive the device. Actions include sending a job-match alert. Open it in a separate browser window from the device, not another tab in the same window: a device in a hidden tab stops checking for commands.
 
-Setup step 2 links an actual LinkedIn account. You can sign in with your own LinkedIn account (the app doesn't read or store anything from it). Alternatively, you may tap **Skip**.
+Setup step 2 links an actual LinkedIn account. You can sign in with your own LinkedIn account (the app doesn't read or store anything from it). Alternatively, you may click **Skip**.
 
 ## Running it locally
 
