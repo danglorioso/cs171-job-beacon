@@ -63,9 +63,8 @@ function QuestionScreen({ setLabel, questions, questionIndex, onExit, onPrevious
       <main className="relative flex-1 px-[20px] pt-[14px]">
         <h1 className="max-w-[600px] text-[21px] font-bold leading-[24px]">{question.prompt}</h1>
         <p className="mt-[11px] text-[12px] leading-[15px]">→ {question.detail}</p>
-        {revealed
-          ? <ul className="mt-[14px] max-w-[600px] list-disc pl-[18px] text-[13px] leading-[17px]">{question.answer.map((point) => <li key={point}>{point}</li>)}</ul>
-          : <button type="button" onClick={() => setRevealed(true)} className="mt-[14px] h-[28px] cursor-pointer rounded-[5px] px-[11px] text-[13px] font-medium leading-none shadow-[0_2px_2px_rgba(0,0,0,0.2)]" style={{ backgroundColor: PILL_GRAY, border: `1.5px solid ${SETUP_BORDER}` }}>Reveal answer</button>}
+        <button type="button" aria-expanded={revealed} onClick={() => setRevealed((shown) => !shown)} className="mt-[14px] h-[28px] cursor-pointer rounded-[5px] px-[11px] text-[13px] font-medium leading-none shadow-[0_2px_2px_rgba(0,0,0,0.2)]" style={{ backgroundColor: PILL_GRAY, border: `1.5px solid ${SETUP_BORDER}` }}>{revealed ? "Hide answer" : "Reveal answer"}</button>
+        {revealed && <ul className="mt-[10px] max-w-[600px] list-disc pl-[18px] text-[13px] leading-[17px]">{question.answer.map((point) => <li key={point}>{point}</li>)}</ul>}
         <p className="mt-[20px] ml-[28px] flex items-center gap-[8px] text-[13px] leading-none"><MegaphoneIcon />Answer out loud.</p>
         <PrimaryButton onClick={onNext} className="absolute bottom-[49px] right-[17px] h-[28px]">✓ Mark as completed</PrimaryButton>
       </main>
